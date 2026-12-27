@@ -1,314 +1,1029 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COSMOS — The Universe Explorer</title>
-<meta name="description" content="Explore planets, galaxies, missions and the wonders of space with COSMOS.">
+<meta name="theme-color" content="#070b18">
+<meta name="description" content="COSMOS — Explore planets, galaxies, space missions and the mysteries of the universe.">
+<title>COSMOS | The Universe Explorer</title>
+
 <style>
 :root{
-  --bg:#070b19;--panel:#101a31;--panel2:#14213d;
-  --text:#f3f6ff;--muted:#9eacc9;--accent:#8b7cff;
-  --cyan:#5de1ed;--line:#253453;
+  --bg:#070b18;
+  --side:#0b1225;
+  --panel:#111c34;
+  --panel2:#172541;
+  --line:#263657;
+  --text:#f3f6ff;
+  --muted:#9eacc8;
+  --cyan:#6ce5ed;
+  --purple:#9b8cff;
+  --gold:#ffd98a;
+  --radius:18px;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;background:radial-gradient(ellipse at 70% 0%,#17244b 0%,#070b19 55%);
-  color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh;
+  margin:0;
+  background:
+    radial-gradient(ellipse at 70% -10%,#202d58 0%,transparent 45%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+  min-height:100vh;
 }
 button,input{font:inherit}
 button{cursor:pointer}
-.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+button:focus-visible,input:focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:3px;
+}
+.app{
+  display:grid;
+  grid-template-columns:255px minmax(0,1fr);
+  min-height:100vh;
+}
 .sidebar{
-  background:rgba(8,14,31,.96);border-right:1px solid var(--line);
-  padding:22px 15px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:rgba(9,15,31,.97);
+  border-right:1px solid var(--line);
+  height:100vh;
+  position:sticky;
+  top:0;
+  overflow-y:auto;
+  padding:22px 15px;
+  z-index:20;
 }
-.logo{font-size:25px;font-weight:900;letter-spacing:4px;margin:5px 10px}
-.logo span{color:var(--cyan)}
-.tagline{font-size:11px;color:var(--muted);margin:0 10px 25px}
-.nav-label{font-size:10px;color:#7586aa;letter-spacing:2px;margin:22px 10px 9px}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:5px 10px;
+  margin-bottom:5px;
+}
+.brand-symbol{
+  font-size:29px;
+  color:var(--cyan);
+}
+.brand-name{
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:3px;
+}
+.brand-name span{color:var(--cyan)}
+.brand-sub{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+  padding-left:14px;
+  margin-bottom:27px;
+}
+.nav-label{
+  color:#7183a9;
+  font-size:10px;
+  letter-spacing:2px;
+  margin:22px 10px 9px;
+}
 .nav-btn{
-  display:flex;align-items:center;gap:12px;width:100%;padding:12px;
-  color:#cbd6ef;background:transparent;border:0;border-radius:10px;
-  text-align:left;margin:3px 0;transition:.2s;
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  margin:3px 0;
+  border:0;
+  border-radius:11px;
+  color:#c8d4ed;
+  background:transparent;
+  text-align:left;
+  transition:.2s;
 }
-.nav-btn:hover,.nav-btn.active{background:#1b2b4c;color:white}
-.nav-btn.active{box-shadow:inset 3px 0 var(--cyan)}
-.nav-icon{width:23px;text-align:center;font-size:18px}
-.sidebar-footer{font-size:11px;color:var(--muted);line-height:1.7;margin:30px 10px}
-.main{min-width:0;padding:22px 30px 45px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
-.crumb{color:var(--muted);font-size:13px}
-.search{max-width:370px;width:100%;position:relative}
-.search input{
-  width:100%;background:#111d36;border:1px solid var(--line);
-  border-radius:12px;padding:13px 15px;color:white;outline:none;
+.nav-btn:hover,.nav-btn.active{
+  background:#192a49;
+  color:white;
 }
-.search input:focus{border-color:var(--cyan)}
-.menu-toggle{display:none;background:#172442;color:white;border:1px solid var(--line);padding:10px;border-radius:9px}
+.nav-btn.active{
+  box-shadow:inset 3px 0 var(--cyan);
+}
+.nav-icon{
+  width:22px;
+  text-align:center;
+  font-size:17px;
+}
+.nav-count{
+  margin-left:auto;
+  color:#7588ac;
+  font-size:11px;
+}
+.sidebar-bottom{
+  margin:30px 10px 10px;
+  padding-top:17px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+}
+.main{
+  min-width:0;
+  padding:20px 30px 40px;
+}
+.topbar{
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:23px;
+}
+.top-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--muted);
+  font-size:13px;
+}
+.top-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.search-wrap{
+  position:relative;
+  width:min(350px,35vw);
+}
+.search-wrap input{
+  width:100%;
+  padding:12px 15px 12px 38px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#101a30;
+  color:white;
+  outline:none;
+}
+.search-wrap input:focus{border-color:var(--cyan)}
+.search-icon{
+  position:absolute;
+  left:13px;
+  top:11px;
+  color:var(--muted);
+}
+.icon-btn,.menu-toggle{
+  background:#14213b;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:10px 12px;
+}
+.menu-toggle{display:none}
 .hero{
-  border:1px solid #34436a;border-radius:23px;padding:36px;
-  background:linear-gradient(115deg,rgba(38,55,105,.9),rgba(13,23,48,.75)),
-  radial-gradient(circle at 85% 30%,#7052c9,transparent 35%);
-  position:relative;overflow:hidden;min-height:250px;
+  min-height:330px;
+  padding:38px;
+  border-radius:24px;
+  border:1px solid #35466e;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  align-items:center;
+  background:
+    radial-gradient(circle at 82% 46%,#6652ba 0%,transparent 23%),
+    radial-gradient(circle at 78% 50%,#254f85 0%,transparent 43%),
+    linear-gradient(110deg,#18294d,#101a32 65%,#14132e);
 }
-.hero:after{content:"✦  ·   ✧      ·   ✦";position:absolute;right:25px;top:30px;color:#a8baff;font-size:28px;letter-spacing:12px;opacity:.6}
-.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:bold}
-h1{font-size:clamp(38px,6vw,66px);margin:15px 0 8px;letter-spacing:2px}
-.hero p{max-width:600px;color:#c4d0eb;line-height:1.7}
-.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero:before{
+  content:"";
+  position:absolute;
+  width:260px;height:260px;
+  border-radius:50%;
+  right:9%;top:35px;
+  background:
+    radial-gradient(circle at 35% 30%,#fff4ce 0%,#b4a2ff 9%,#6050ba 32%,#171a43 68%);
+  box-shadow:0 0 70px #8e7aff77,0 0 150px #5a76df44;
+}
+.hero:after{
+  content:"✦     ·       ✧          ·       ✦";
+  position:absolute;
+  right:20px;top:25px;
+  color:#d7e4ff;
+  letter-spacing:14px;
+  opacity:.7;
+  font-size:17px;
+}
+.hero-content{
+  position:relative;
+  z-index:2;
+  max-width:610px;
+}
+.eyebrow{
+  color:var(--cyan);
+  font-size:11px;
+  letter-spacing:3px;
+  font-weight:800;
+}
+.hero h1{
+  font-size:clamp(44px,6vw,75px);
+  letter-spacing:5px;
+  margin:18px 0 5px;
+  line-height:1;
+}
+.hero h2{
+  font-weight:400;
+  font-size:clamp(19px,2vw,26px);
+  margin:12px 0;
+  color:#dce6ff;
+}
+.hero p{
+  color:#c0cce5;
+  line-height:1.8;
+  font-size:14px;
+  max-width:520px;
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:11px;
+  margin-top:24px;
+}
 .primary,.secondary{
-  border:0;border-radius:10px;padding:12px 17px;font-weight:bold;
+  border:0;
+  border-radius:11px;
+  padding:13px 18px;
+  font-weight:700;
+  transition:.2s;
 }
-.primary{background:linear-gradient(90deg,#7164ed,#3dbfd4);color:white}
-.secondary{background:#26385d;color:white;border:1px solid #40537c}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 15px}
-.section-head h2{margin:0;font-size:22px}
-.section-head p{color:var(--muted);font-size:12px;margin:6px 0 0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:17px 0 28px}
-.stat{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:14px}
-.stat strong{display:block;font-size:24px;color:var(--cyan);margin-bottom:5px}
-.stat span{font-size:12px;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px}
+.primary{
+  background:linear-gradient(100deg,#8270f4,#39c5d9);
+  color:white;
+}
+.secondary{
+  color:white;
+  background:#243658;
+  border:1px solid #455a82;
+}
+.primary:hover,.secondary:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.section-head{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+  margin:29px 0 15px;
+}
+.section-head h2{
+  font-size:21px;
+  margin:0;
+}
+.section-head p{
+  color:var(--muted);
+  font-size:12px;
+  margin:6px 0 0;
+  line-height:1.6;
+}
+.text-link{
+  color:var(--cyan);
+  background:none;
+  border:0;
+  font-size:12px;
+  font-weight:700;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+  margin-top:17px;
+}
+.stat{
+  padding:16px 18px;
+  background:rgba(17,28,52,.85);
+  border:1px solid var(--line);
+  border-radius:15px;
+}
+.stat strong{
+  display:block;
+  color:var(--cyan);
+  font-size:23px;
+  margin-bottom:5px;
+}
+.stat span{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(205px,1fr));
+  gap:14px;
+}
 .card{
-  background:linear-gradient(145deg,#14213d,#0e172c);
-  border:1px solid var(--line);border-radius:16px;padding:18px;
-  min-height:150px;transition:.2s;display:flex;flex-direction:column;
+  min-width:0;
+  padding:19px;
+  background:linear-gradient(145deg,#162541,#10192d);
+  border:1px solid var(--line);
+  border-radius:17px;
+  transition:.2s;
+  display:flex;
+  flex-direction:column;
 }
-.card:hover{transform:translateY(-3px);border-color:#697bd0;box-shadow:0 12px 30px #0004}
-.card-icon{font-size:27px;margin-bottom:13px}
+.card:hover{
+  transform:translateY(-3px);
+  border-color:#7181c7;
+  box-shadow:0 12px 28px #0004;
+}
+.card-icon{
+  width:45px;height:45px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  background:#26365a;
+  margin-bottom:15px;
+}
 .card h3{font-size:16px;margin:0 0 8px}
-.card p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 15px}
-.card button{margin-top:auto;align-self:flex-start}
-.open-link{background:transparent;border:0;color:var(--cyan);padding:5px 0;font-weight:bold}
-.welcome{color:var(--muted);line-height:1.7;font-size:14px}
-.hidden{display:none!important}
-footer{border-top:1px solid var(--line);margin-top:35px;padding-top:20px;color:var(--muted);font-size:12px;line-height:1.8}
+.card p{
+  font-size:12px;
+  line-height:1.7;
+  color:var(--muted);
+  margin:0 0 16px;
+}
+.card-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:auto;
+  gap:8px;
+}
+.open-link{
+  color:var(--cyan);
+  border:0;
+  background:transparent;
+  padding:5px 0;
+  font-size:12px;
+  font-weight:800;
+}
+.favorite{
+  background:transparent;
+  border:0;
+  color:#9aabc9;
+  font-size:18px;
+}
+.favorite.saved{color:var(--gold)}
+.daily{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  background:linear-gradient(110deg,#17284a,#171a38);
+  border:1px solid #39486f;
+  border-radius:17px;
+  padding:20px;
+  margin-top:22px;
+}
+.daily-icon{font-size:35px}
+.daily p{
+  color:#c4d0e8;
+  font-size:13px;
+  line-height:1.7;
+  margin:6px 0 0;
+}
+.page-heading{
+  padding:27px;
+  border:1px solid var(--line);
+  border-radius:19px;
+  background:linear-gradient(110deg,#182747,#11182e);
+  margin-bottom:20px;
+}
+.page-heading h1{font-size:29px;margin:9px 0}
+.page-heading p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin:0;
+}
+.empty{
+  padding:35px;
+  text-align:center;
+  color:var(--muted);
+  border:1px dashed var(--line);
+  border-radius:15px;
+}
+footer{
+  border-top:1px solid var(--line);
+  margin-top:40px;
+  padding-top:20px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.9;
+}
+footer strong{color:var(--cyan)}
 .modal{
-  position:fixed;inset:0;background:#030713dd;z-index:10;
-  display:none;align-items:center;justify-content:center;padding:18px;
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:#020612df;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
 }
 .modal.show{display:flex}
 .modal-box{
-  width:min(600px,100%);max-height:85vh;overflow:auto;
-  background:#101c35;border:1px solid #40517b;border-radius:18px;padding:23px;
+  width:min(600px,100%);
+  max-height:86vh;
+  overflow:auto;
+  padding:23px;
+  border-radius:19px;
+  background:#111d36;
+  border:1px solid #43547b;
+  box-shadow:0 20px 80px #0008;
 }
-.modal-head{display:flex;justify-content:space-between;align-items:center}
-.modal-head h2{margin:0}
-.close{background:#263653;color:white;border:0;border-radius:8px;padding:8px 12px}
-.modal-box p{color:#c1cce4;line-height:1.7}
-.modal-box input{width:100%;padding:12px;background:#091328;color:white;border:1px solid var(--line);border-radius:9px}
-.answer{background:#192b4b;padding:14px;border-radius:10px;margin-top:12px;line-height:1.6}
-.quiz-option{display:block;width:100%;text-align:left;background:#1a2a49;color:white;border:1px solid #35476b;padding:12px;border-radius:9px;margin:8px 0}
-.quiz-option:hover{border-color:var(--cyan)}
-@media(max-width:800px){
- .app{grid-template-columns:1fr}
- .sidebar{position:fixed;z-index:8;left:-280px;width:260px;transition:.25s}
- .sidebar.open{left:0}
- .menu-toggle{display:block}
- .main{padding:16px}
- .hero{padding:25px}
- .stats{grid-template-columns:1fr}
- .topbar{flex-wrap:wrap}
- .search{order:3;max-width:none}
+.modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.modal-head h2{margin:0;font-size:20px}
+.close{
+  border:1px solid var(--line);
+  background:#253655;
+  color:white;
+  border-radius:9px;
+  padding:8px 12px;
+}
+.modal-box p{
+  color:#c4d0e8;
+  line-height:1.7;
+  font-size:13px;
+}
+.modal-box input{
+  width:100%;
+  padding:13px;
+  color:white;
+  background:#091328;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.answer{
+  margin-top:14px;
+  padding:15px;
+  background:#1a2a49;
+  border-radius:11px;
+  color:#dce7ff;
+  line-height:1.7;
+  font-size:13px;
+}
+.option{
+  display:block;
+  width:100%;
+  padding:13px;
+  margin:9px 0;
+  border:1px solid #35476b;
+  border-radius:10px;
+  background:#1a2a49;
+  color:white;
+  text-align:left;
+}
+.option:hover{border-color:var(--cyan)}
+.progress{
+  height:6px;
+  background:#263655;
+  border-radius:9px;
+  overflow:hidden;
+  margin:15px 0;
+}
+.progress div{
+  height:100%;
+  background:linear-gradient(90deg,#8876ff,#62dce7);
+  width:0%;
+}
+.overlay{
+  display:none;
+}
+@media(max-width:900px){
+  .app{grid-template-columns:225px minmax(0,1fr)}
+  .main{padding:18px}
+  .hero:before{right:-4%;opacity:.65}
+}
+@media(max-width:720px){
+  .app{display:block}
+  .sidebar{
+    position:fixed;
+    left:-280px;
+    top:0;
+    width:255px;
+    transition:left .25s;
+    box-shadow:15px 0 50px #0008;
+  }
+  .sidebar.open{left:0}
+  .overlay.show{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:15;
+    background:#0009;
+  }
+  .main{padding:13px}
+  .menu-toggle{display:block}
+  .topbar{flex-wrap:wrap}
+  .search-wrap{width:100%;order:3}
+  .top-right{flex:1;justify-content:flex-end}
+  .hero{padding:25px;min-height:340px}
+  .hero:before{width:180px;height:180px;right:-20px;top:145px;opacity:.45}
+  .hero-content{max-width:100%}
+  .hero h1{font-size:48px}
+  .stats{grid-template-columns:1fr}
+  .section-head{align-items:start}
+  .daily{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
 </style>
 </head>
+
 <body>
+<div class="overlay" id="overlay"></div>
+
 <div class="app">
 <aside class="sidebar" id="sidebar">
-  <div class="logo">✦ COS<span>MOS</span></div>
-  <div class="tagline">THE UNIVERSE EXPLORER</div>
-  <div class="nav-label">MAIN MENU</div>
-  <button class="nav-btn active" data-view="home"><span class="nav-icon">⌂</span>Home</button>
-  <button class="nav-btn" data-view="solar"><span class="nav-icon">🪐</span>Solar System</button>
-  <button class="nav-btn" data-view="universe"><span class="nav-icon">🌌</span>Universe</button>
-  <button class="nav-btn" data-view="missions"><span class="nav-icon">🚀</span>Space Missions</button>
-  <button class="nav-btn" data-view="learn"><span class="nav-icon">📚</span>Learning Centre</button>
-  <div class="nav-label">DISCOVER MORE</div>
-  <button class="nav-btn" data-view="tools"><span class="nav-icon">🧪</span>Space Tools</button>
-  <button class="nav-btn" data-view="games"><span class="nav-icon">🎮</span>Games & Challenges</button>
-  <button class="nav-btn" data-view="quiz"><span class="nav-icon">🧠</span>Quiz Zone</button>
-  <button class="nav-btn" data-view="gallery"><span class="nav-icon">📸</span>Gallery</button>
-  <button class="nav-btn" data-view="assistant"><span class="nav-icon">🤖</span>COSMOS AI</button>
-  <div class="nav-label">PROJECT</div>
-  <button class="nav-btn" data-view="about"><span class="nav-icon">ℹ️</span>About COSMOS</button>
-  <div class="sidebar-footer">✦ Explore. Learn. Discover.<br>Built by Ansh Kumar</div>
+  <div class="brand">
+    <div class="brand-symbol">✦</div>
+    <div class="brand-name">COS<span>MOS</span></div>
+  </div>
+  <div class="brand-sub">THE UNIVERSE EXPLORER</div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn active" data-view="home">
+    <span class="nav-icon">⌂</span>Home
+  </button>
+  <button class="nav-btn" data-view="favorites">
+    <span class="nav-icon">☆</span>My Favourites
+  </button>
+
+  <div class="nav-label">EXPLORE THE COSMOS</div>
+  <button class="nav-btn" data-view="solar">
+    <span class="nav-icon">🪐</span>Solar System
+    <span class="nav-count">4</span>
+  </button>
+  <button class="nav-btn" data-view="universe">
+    <span class="nav-icon">🌌</span>Deep Universe
+    <span class="nav-count">9</span>
+  </button>
+  <button class="nav-btn" data-view="missions">
+    <span class="nav-icon">🚀</span>Space Missions
+    <span class="nav-count">5</span>
+  </button>
+  <button class="nav-btn" data-view="learn">
+    <span class="nav-icon">📚</span>Learning Centre
+    <span class="nav-count">5</span>
+  </button>
+  <button class="nav-btn" data-view="tools">
+    <span class="nav-icon">🔬</span>Space Tools
+    <span class="nav-count">4</span>
+  </button>
+
+  <div class="nav-label">EXPERIENCE</div>
+  <button class="nav-btn" data-view="gallery">
+    <span class="nav-icon">📸</span>Space Gallery
+  </button>
+  <button class="nav-btn" data-view="quiz">
+    <span class="nav-icon">🧠</span>Quiz Zone
+  </button>
+  <button class="nav-btn" data-view="games">
+    <span class="nav-icon">🎮</span>Challenges
+  </button>
+  <button class="nav-btn" data-view="assistant">
+    <span class="nav-icon">🤖</span>COSMOS Guide
+  </button>
+
+  <div class="nav-label">MORE</div>
+  <button class="nav-btn" data-view="about">
+    <span class="nav-icon">✦</span>About COSMOS
+  </button>
+
+  <div class="sidebar-bottom">
+    <div>✦ Explore. Learn. Discover.</div>
+    <div>Built by <strong>Ansh Kumar</strong></div>
+  </div>
 </aside>
 
 <main class="main">
-  <div class="topbar">
-    <button class="menu-toggle" id="menuToggle">☰ Menu</button>
-    <div class="crumb">COSMOS <span style="color:var(--cyan)">/</span> <span id="crumb">Home</span></div>
-    <div class="search"><input id="search" placeholder="⌕  Search planets, missions, topics..."></div>
-  </div>
-  <div id="content"></div>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <span>COSMOS</span>
+      <span style="color:var(--cyan)">/</span>
+      <span id="breadcrumb">Home</span>
+    </div>
+    <div class="top-right">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="search" type="search" placeholder="Search planets, missions, galaxies...">
+      </div>
+      <button class="icon-btn" id="assistantShortcut" title="Open COSMOS Guide">🤖</button>
+    </div>
+  </header>
+
+  <section id="content"></section>
+
   <footer>
-    <b style="color:white">COSMOS</b> · The Universe Explorer<br>
+    <strong>COSMOS</strong> — The Universe Explorer<br>
     An educational space exploration project.<br>
-    Designed and built by <b style="color:var(--cyan)">Ansh Kumar</b> · Keep exploring ✦
+    Built with curiosity by <strong>Ansh Kumar</strong> ✦
   </footer>
 </main>
 </div>
 
 <div class="modal" id="modal">
- <div class="modal-box">
-  <div class="modal-head"><h2 id="modalTitle">COSMOS</h2><button class="close" onclick="closeModal()">✕</button></div>
-  <div id="modalBody"></div>
- </div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalTitle">COSMOS</h2>
+      <button class="close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
 </div>
 
 <script>
-const pages = [
+const pages=[
 ["solar-system.html","🪐","3D Solar System","Explore the Sun and eight planets.","solar"],
-["nasa-explorer.html","🔭","NASA Explorer","Discover astronomy pictures and NASA content.","universe"],
-["missions.html","🚀","Mission Control","Explore famous space missions.","missions"],
-["space-news.html","📰","Space News","Explore space science news resources.","universe"],
+["nasa-explorer.html","🔭","NASA Explorer","Discover astronomy pictures and NASA resources.","universe"],
+["missions.html","🚀","Mission Control","Explore famous human space missions.","missions"],
+["space-news.html","📰","Space News","Discover space science news and updates.","universe"],
 ["quiz.html","🧠","Ultimate Quiz","Test your astronomy knowledge.","games"],
-["space-guide.html","📚","Space Guide","Learn about the universe.","learn"],
-["space-museum.html","🏛️","Space Museum","Explore objects and discoveries.","learn"],
-["space-gallery.html","📸","Space Gallery","Browse space images.","gallery"],
-["space-timeline.html","⏳","Space Timeline","Explore space history.","missions"],
-["space-facts.html","⭐","Space Facts","Discover amazing facts.","learn"],
+["space-guide.html","📖","Space Guide","Learn about the universe.","learn"],
+["space-museum.html","🏛️","Space Museum","Explore important space discoveries.","learn"],
+["space-gallery.html","📸","Space Gallery","Explore cosmic images.","gallery"],
+["space-timeline.html","⏳","Space Timeline","Discover the history of space exploration.","missions"],
+["space-facts.html","⭐","Space Facts","Discover amazing astronomy facts.","learn"],
 ["space-weather.html","☀️","Space Weather","Learn about solar activity.","tools"],
 ["planet-explorer.html","🪐","Planet Explorer","Explore all eight planets.","solar"],
-["mission-tracker.html","🛰️","Mission Tracker","Search famous missions.","missions"],
-["mars-explorer.html","🔴","Mars Explorer","Explore the red planet.","solar"],
+["mission-tracker.html","🛰️","Mission Tracker","Explore famous missions and spacecraft.","missions"],
+["mars-explorer.html","🔴","Mars Explorer","Discover the Red Planet.","solar"],
 ["exoplanet-explorer.html","🌍","Exoplanet Explorer","Discover planets beyond our solar system.","universe"],
-["moon-explorer.html","🌙","Moon Explorer","Explore Earth's Moon.","solar"],
+["moon-explorer.html","🌙","Moon Explorer","Explore Earth's natural satellite.","solar"],
 ["constellation-explorer.html","✨","Constellation Explorer","Discover patterns in the night sky.","universe"],
 ["rocket-explorer.html","🚀","Rocket Explorer","Learn about rocket science.","missions"],
-["space-station.html","🧑‍🚀","Space Station","Explore orbital laboratories.","missions"],
+["space-station.html","🧑‍🚀","Space Station","Explore laboratories in orbit.","missions"],
 ["black-hole-explorer.html","🕳️","Black Hole Explorer","Discover black hole science.","universe"],
-["galaxy-explorer.html","🌌","Galaxy Explorer","Explore distant galaxies.","universe"],
+["galaxy-explorer.html","🌌","Galaxy Explorer","Explore galaxies across the universe.","universe"],
 ["telescope-explorer.html","🔭","Telescope Explorer","Discover space observatories.","tools"],
-["meteor-explorer.html","☄️","Meteor Explorer","Learn about meteors and showers.","universe"],
+["meteor-explorer.html","☄️","Meteor Explorer","Learn about meteors and meteor showers.","universe"],
 ["eclipse-explorer.html","🌘","Eclipse Explorer","Explore solar and lunar eclipses.","universe"],
-["nebula-explorer.html","🌠","Nebula Explorer","Discover clouds of gas and dust.","universe"],
-["astronaut-academy.html","👨‍🚀","Astronaut Academy","Learn about astronaut life.","learn"],
-["learning-center.html","🎓","Learning Centre","Study space science.","learn"],
+["nebula-explorer.html","🌠","Nebula Explorer","Discover cosmic clouds of gas and dust.","universe"],
+["astronaut-academy.html","👨‍🚀","Astronaut Academy","Learn about astronaut training and life.","learn"],
+["learning-center.html","🎓","Learning Centre","Study astronomy and space science.","learn"],
 ["space-science-lab.html","🔬","Space Science Lab","Try educational science demonstrations.","tools"],
-["space-challenges.html","🏆","Space Challenges","Test what you have learned.","games"],
-["cosmos-dashboard.html","🪐","COSMOS Dashboard","Open your feature dashboard.","tools"]
+["space-challenges.html","🏆","Space Challenges","Complete space learning challenges.","games"],
+["cosmos-dashboard.html","🪐","COSMOS Dashboard","Open your extra feature dashboard.","tools"]
 ];
 
-const groups = {
- solar:["Our Solar System","Explore planets, moons and our cosmic neighbourhood.",["solar-system.html","planet-explorer.html","mars-explorer.html","moon-explorer.html"]],
- universe:["The Universe","Discover galaxies, stars and the mysteries beyond our solar system.",["nasa-explorer.html","exoplanet-explorer.html","constellation-explorer.html","black-hole-explorer.html","galaxy-explorer.html","meteor-explorer.html","eclipse-explorer.html","nebula-explorer.html","space-news.html"]],
- missions:["Space Missions","Explore humanity's journey into space.",["missions.html","mission-tracker.html","rocket-explorer.html","space-station.html","space-timeline.html"]],
- learn:["Knowledge Hub","Build your understanding of astronomy step by step.",["space-guide.html","space-museum.html","space-facts.html","astronaut-academy.html","learning-center.html"]],
- tools:["Space Tools","Explore useful astronomy tools and science activities.",["space-weather.html","telescope-explorer.html","space-science-lab.html","cosmos-dashboard.html"]],
- games:["Games & Challenges","Put your space knowledge to the test.",["quiz.html","space-challenges.html"]],
- gallery:["The Visual Universe","Explore space imagery and cosmic views.",["space-gallery.html"]]
+const groups={
+ solar:{
+  title:"Solar System",
+  subtitle:"Discover our Sun, planets and nearby worlds.",
+  icon:"🪐",
+  ids:["solar-system.html","planet-explorer.html","mars-explorer.html","moon-explorer.html"]
+ },
+ universe:{
+  title:"Deep Universe",
+  subtitle:"Explore galaxies, stars and the mysteries of deep space.",
+  icon:"🌌",
+  ids:["nasa-explorer.html","exoplanet-explorer.html","constellation-explorer.html","black-hole-explorer.html","galaxy-explorer.html","meteor-explorer.html","eclipse-explorer.html","nebula-explorer.html","space-news.html"]
+ },
+ missions:{
+  title:"Space Missions",
+  subtitle:"Follow humanity's journey beyond Earth.",
+  icon:"🚀",
+  ids:["missions.html","mission-tracker.html","rocket-explorer.html","space-station.html","space-timeline.html"]
+ },
+ learn:{
+  title:"Learning Centre",
+  subtitle:"Build your knowledge of astronomy and space science.",
+  icon:"📚",
+  ids:["space-guide.html","space-museum.html","space-facts.html","astronaut-academy.html","learning-center.html"]
+ },
+ tools:{
+  title:"Space Tools",
+  subtitle:"Explore scientific tools, observatories and experiments.",
+  icon:"🔬",
+  ids:["space-weather.html","telescope-explorer.html","space-science-lab.html","cosmos-dashboard.html"]
+ },
+ gallery:{
+  title:"Space Gallery",
+  subtitle:"Discover beautiful views of our universe.",
+  icon:"📸",
+  ids:["space-gallery.html"]
+ },
+ games:{
+  title:"Games & Challenges",
+  subtitle:"Learn through quizzes and interactive challenges.",
+  icon:"🎮",
+  ids:["quiz.html","space-challenges.html"]
+ }
 };
 
+const facts=[
+"Neutron stars are incredibly dense remnants of massive stars.",
+"Jupiter is the largest planet in our solar system.",
+"Light from the Sun takes about eight minutes to reach Earth.",
+"Saturn's rings are made mostly of ice and rocky particles.",
+"The Milky Way is the galaxy that contains our solar system.",
+"Venus rotates in the opposite direction to most planets.",
+"Some stars are much larger than our Sun.",
+"The Moon's gravity contributes to Earth's ocean tides."
+];
+
+const $=id=>document.getElementById(id);
+let currentView="home";
+let quizIndex=0;
+let quizScore=0;
+
+function saved(){
+ try{return JSON.parse(localStorage.getItem("cosmosFavorites")||"[]")}
+ catch(e){return []}
+}
+function saveFavorites(arr){
+ localStorage.setItem("cosmosFavorites",JSON.stringify(arr));
+}
+function favoriteButton(file){
+ const active=saved().includes(file);
+ return `<button class="favorite ${active?"saved":""}" title="Save favourite"
+ onclick="toggleFavorite('${file}',event)">${active?"★":"☆"}</button>`;
+}
+function toggleFavorite(file,event){
+ if(event)event.stopPropagation();
+ let arr=saved();
+ arr=arr.includes(file)?arr.filter(x=>x!==file):[...arr,file];
+ saveFavorites(arr);
+ if(currentView==="favorites")show("favorites");
+ else{
+  const btn=event?.currentTarget;
+  if(btn){
+   btn.classList.toggle("saved",arr.includes(file));
+   btn.textContent=arr.includes(file)?"★":"☆";
+  }
+ }
+}
 function card(p){
  return `<article class="card">
-  <div class="card-icon">${p[1]}</div><h3>${p[2]}</h3><p>${p[3]}</p>
-  <button class="open-link" onclick="location.href='pages/${p[0]}'">Explore →</button>
+  <div class="card-icon">${p[1]}</div>
+  <h3>${p[2]}</h3>
+  <p>${p[3]}</p>
+  <div class="card-bottom">
+   <button class="open-link" onclick="location.href='pages/${p[0]}'">Explore →</button>
+   ${favoriteButton(p[0])}
+  </div>
  </article>`;
 }
-function groupCards(key){
- const ids=groups[key][2];
+function cardsFor(ids){
  return pages.filter(p=>ids.includes(p[0])).map(card).join("");
 }
-function home(){
- return `<section class="hero">
-  <div class="eyebrow">✦ YOUR JOURNEY BEYOND EARTH</div>
-  <h1>COSMOS</h1><h2 style="margin:0;font-weight:400">The Universe Explorer</h2>
-  <p>From the planets of our solar system to distant galaxies, discover the wonders, mysteries and science of the universe. Your journey through space starts here.</p>
-  <div class="hero-actions">
-   <button class="primary" onclick="show('solar')">🚀 Explore the Universe</button>
-   <button class="secondary" onclick="show('learn')">✦ Discover Space</button>
-  </div>
- </section>
- <div class="stats">
-  <div class="stat"><strong>8</strong><span>PLANETS IN OUR SOLAR SYSTEM</span></div>
-  <div class="stat"><strong>1</strong><span>HOME PLANET — EARTH</span></div>
-  <div class="stat"><strong>∞</strong><span>WONDERS TO EXPLORE</span></div>
- </div>
- <div class="section-head"><div><h2>Explore COSMOS</h2><p>Choose a universe to begin your journey.</p></div></div>
- <div class="cards">
- ${["solar","universe","missions","learn","tools","games","gallery"].map(k=>`
- <article class="card"><div class="card-icon">${({solar:"🪐",universe:"🌌",missions:"🚀",learn:"📚",tools:"🔬",games:"🎮",gallery:"📸"})[k]}</div>
- <h3>${groups[k][0]}</h3><p>${groups[k][1]}</p><button class="open-link" onclick="show('${k}')">Open section →</button></article>`).join("")}
+function heading(title,subtitle,icon="✦"){
+ return `<div class="page-heading">
+  <div class="eyebrow">${icon} COSMOS EXPLORER</div>
+  <h1>${title}</h1>
+  <p>${subtitle}</p>
  </div>`;
 }
-function show(key){
- document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===key));
- document.getElementById("sidebar").classList.remove("open");
- const names={home:"Home",solar:"Solar System",universe:"Universe",missions:"Missions",learn:"Knowledge Hub",tools:"Space Tools",games:"Games & Challenges",quiz:"Quiz Zone",gallery:"Gallery",assistant:"COSMOS AI",about:"About COSMOS"};
- document.getElementById("crumb").textContent=names[key]||"Explore";
- let html="";
- if(key==="home") html=home();
- else if(groups[key]) html=`<div class="section-head"><div><div class="eyebrow">COSMOS EXPLORER</div><h2>${groups[key][0]}</h2><p>${groups[key][1]}</p></div></div><div class="cards">${groupCards(key)}</div>`;
- else if(key==="quiz") html=quizView();
- else if(key==="assistant") html=assistantView();
- else if(key==="games") html=`<div class="section-head"><div><div class="eyebrow">HAVE FUN & LEARN</div><h2>Games & Challenges</h2><p>Play, practise and explore space science.</p></div></div><div class="cards">${card(pages.find(p=>p[0]==="space-challenges.html"))}${card(pages.find(p=>p[0]==="quiz.html"))}<article class="card"><div class="card-icon">⭐</div><h3>Cosmic Star Collector</h3><p>Collect stars and build your score.</p><button class="open-link" onclick="openGame()">Play game →</button></article></div>`;
- else if(key==="about") html=`<div class="hero"><div class="eyebrow">ABOUT THIS PROJECT</div><h1>Stay Curious.</h1><p>COSMOS is an educational project designed to make the wonders of astronomy easier and more enjoyable to explore.</p><h3>Built by Ansh Kumar</h3><p>Explore. Learn. Discover.</p></div>`;
- document.getElementById("content").innerHTML=html;
- document.getElementById("search").value="";
- window.scrollTo(0,0);
-}
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
-document.getElementById("menuToggle").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
 
-document.getElementById("search").addEventListener("input",e=>{
- const q=e.target.value.toLowerCase().trim();
+function home(){
+ const fact=facts[new Date().getDate()%facts.length];
+ const featured=[
+  pages.find(p=>p[0]==="solar-system.html"),
+  pages.find(p=>p[0]==="black-hole-explorer.html"),
+  pages.find(p=>p[0]==="missions.html")
+ ];
+ return `
+ <section class="hero">
+  <div class="hero-content">
+   <div class="eyebrow">✦ YOUR JOURNEY BEYOND EARTH</div>
+   <h1>COSMOS</h1>
+   <h2>The Universe Explorer</h2>
+   <p>From nearby planets to distant galaxies, discover the wonders, science and mysteries of our universe. One universe. Endless discoveries.</p>
+   <div class="actions">
+    <button class="primary" onclick="show('solar')">🚀 Start Exploring</button>
+    <button class="secondary" onclick="show('learn')">Discover Space</button>
+   </div>
+  </div>
+ </section>
+
+ <div class="stats">
+  <div class="stat"><strong>8</strong><span>PLANETS IN OUR SOLAR SYSTEM</span></div>
+  <div class="stat"><strong>31</strong><span>EXPLORER DESTINATIONS</span></div>
+  <div class="stat"><strong>∞</strong><span>WONDERS TO DISCOVER</span></div>
+ </div>
+
+ <div class="section-head">
+  <div><h2>Featured Discoveries</h2><p>Three places to begin your journey.</p></div>
+  <button class="text-link" onclick="show('universe')">Explore all →</button>
+ </div>
+ <div class="cards">${featured.map(card).join("")}</div>
+
+ <div class="daily">
+  <div class="daily-icon">💡</div>
+  <div><div class="eyebrow">TODAY'S SPACE FACT</div><p>${fact}</p></div>
+ </div>
+
+ <div class="section-head">
+  <div><h2>Explore by Category</h2><p>Choose a subject to open its collection.</p></div>
+ </div>
+ <div class="cards">
+ ${Object.entries(groups).map(([key,g])=>`
+  <article class="card">
+   <div class="card-icon">${g.icon}</div>
+   <h3>${g.title}</h3>
+   <p>${g.subtitle}</p>
+   <div class="card-bottom">
+    <button class="open-link" onclick="show('${key}')">Open collection →</button>
+    <span style="color:var(--muted);font-size:11px">${g.ids.length} topics</span>
+   </div>
+  </article>`).join("")}
+ </div>
+ `;
+}
+
+function show(key){
+ currentView=key;
+ document.querySelectorAll(".nav-btn").forEach(b=>{
+  b.classList.toggle("active",b.dataset.view===key);
+ });
+ $("sidebar").classList.remove("open");
+ $("overlay").classList.remove("show");
+ $("search").value="";
+
+ const names={
+  home:"Home",favorites:"My Favourites",solar:"Solar System",
+  universe:"Deep Universe",missions:"Space Missions",
+  learn:"Learning Centre",tools:"Space Tools",games:"Challenges",
+  gallery:"Space Gallery",quiz:"Quiz Zone",
+  assistant:"COSMOS Guide",about:"About COSMOS"
+ };
+ $("breadcrumb").textContent=names[key]||"Explore";
+
+ let html="";
+ if(key==="home")html=home();
+ else if(groups[key]){
+  const g=groups[key];
+  html=heading(g.title,g.subtitle,g.icon)+
+  `<div class="cards">${cardsFor(g.ids)}</div>`;
+ }
+ else if(key==="favorites"){
+  const ids=saved();
+  const found=pages.filter(p=>ids.includes(p[0]));
+  html=heading("My Favourites","Your saved space destinations.","☆")+
+  (found.length?`<div class="cards">${found.map(card).join("")}</div>`:
+  `<div class="empty">You haven't saved any destinations yet.<br>Tap ☆ on an explorer card to save it here.</div>`);
+ }
+ else if(key==="quiz")html=quizPage();
+ else if(key==="assistant")html=assistantPage();
+ else if(key==="games"){
+  html=heading("Games & Challenges","Explore, practise and test your knowledge.","🎮")+
+  `<div class="cards">
+   ${card(pages.find(p=>p[0]==="space-challenges.html"))}
+   ${card(pages.find(p=>p[0]==="quiz.html"))}
+   <article class="card">
+    <div class="card-icon">⭐</div><h3>Star Collector</h3>
+    <p>Play a small star-collecting game and build your score.</p>
+    <div class="card-bottom"><button class="open-link" onclick="starGame()">Play game →</button></div>
+   </article>
+  </div>`;
+ }
+ else if(key==="about"){
+  html=heading("About COSMOS","A place to explore, learn and stay curious.","✦")+
+  `<div class="card" style="max-width:700px">
+   <div class="card-icon">🌌</div>
+   <h3>The Universe Explorer</h3>
+   <p>COSMOS is an educational astronomy project designed to make space exploration easier and more enjoyable. Discover planets, missions, galaxies, space science and more through its connected explorer pages.</p>
+   <h3>Built by Ansh Kumar</h3>
+   <p>Explore. Learn. Discover.</p>
+  </div>`;
+ }
+ $("content").innerHTML=html;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function searchPages(query){
+ const q=query.toLowerCase().trim();
  if(!q){show("home");return}
- document.getElementById("crumb").textContent="Search";
- const found=pages.filter(p=>(p[2]+" "+p[3]).toLowerCase().includes(q));
- document.getElementById("content").innerHTML=`<div class="section-head"><div><h2>Search results</h2><p>${found.length} matching topics</p></div></div><div class="cards">${found.length?found.map(card).join(""):"<p class='welcome'>No topics found. Try another search.</p>"}</div>`;
+ currentView="search";
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ $("breadcrumb").textContent="Search";
+ const found=pages.filter(p=>(p[2]+" "+p[3]+" "+p[4]).toLowerCase().includes(q));
+ $("content").innerHTML=heading("Search Results",`${found.length} matching destinations found.`,"⌕")+
+ (found.length?`<div class="cards">${found.map(card).join("")}</div>`:
+ `<div class="empty">No matching topics found. Try another search term.</div>`);
+}
+
+$("search").addEventListener("input",e=>searchPages(e.target.value));
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+$("menuToggle").addEventListener("click",()=>{
+ $("sidebar").classList.toggle("open");
+ $("overlay").classList.toggle("show");
 });
+$("overlay").addEventListener("click",()=>{
+ $("sidebar").classList.remove("open");
+ $("overlay").classList.remove("show");
+});
+$("assistantShortcut").addEventListener("click",()=>show("assistant"));
 
 function openModal(title,body){
- document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalBody").innerHTML=body;
- document.getElementById("modal").classList.add("show");
+ $("modalTitle").textContent=title;
+ $("modalBody").innerHTML=body;
+ $("modal").classList.add("show");
 }
-function closeModal(){document.getElementById("modal").classList.remove("show")}
-document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+function closeModal(){$("modal").classList.remove("show")}
+$("modal").addEventListener("click",e=>{
+ if(e.target.id==="modal")closeModal();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeModal();
+});
 
 const questions=[
- ["Which planet is known as the Red Planet?",["Venus","Mars","Jupiter"],1],
+ ["Which planet is called the Red Planet?",["Venus","Mars","Jupiter"],1],
  ["Which star is closest to Earth?",["The Sun","Sirius","Polaris"],0],
- ["What galaxy contains our solar system?",["Andromeda","Milky Way","Whirlpool"],1],
- ["Which planet has famous rings?",["Mercury","Saturn","Mars"],1],
- ["What do we call a rocky object that reaches Earth's surface from space?",["Meteorite","Comet","Nebula"],0]
+ ["Which galaxy contains our solar system?",["Andromeda","Milky Way","Whirlpool"],1],
+ ["Which planet is famous for its rings?",["Saturn","Mercury","Mars"],0],
+ ["What is Earth's natural satellite?",["Titan","The Moon","Europa"],1],
+ ["Which planet is the largest in our solar system?",["Earth","Jupiter","Neptune"],1],
+ ["What is a group of stars, gas and dust held together by gravity?",["Galaxy","Comet","Meteor"],0]
 ];
-let qi=0,score=0;
-function quizView(){
- return `<div class="section-head"><div><div class="eyebrow">ASTRONOMY CHALLENGE</div><h2>Mission: Space Quiz</h2><p>Answer five questions and see your score.</p></div></div><div class="card" style="max-width:650px"><h3 id="question">Ready for launch?</h3><div id="options"></div><p id="quizResult" class="welcome">Your score will appear here.</p><button class="primary" onclick="startQuiz()">Start quiz / Restart</button></div>`;
-}
-function startQuiz(){qi=0;score=0;askQuestion()}
-function askQuestion(){
- const q=questions[qi];if(!q){document.getElementById("question").textContent="Mission complete!";document.getElementById("options").innerHTML="";document.getElementById("quizResult").textContent=`Your score: ${score} / ${questions.length}`;return}
- document.getElementById("question").textContent=`Question ${qi+1}: ${q[0]}`;
- document.getElementById("quizResult").textContent=`Score: ${score}`;
- document.getElementById("options").innerHTML=q[1].map((a,i)=>`<button class="quiz-option" onclick="answer(${i})">${a}</button>`).join("");
-}
-function answer(i){if(i===questions[qi][2])score++;qi++;askQuestion()}
 
-function assistantView(){
- return `<div class="section-head"><div><div class="eyebrow">YOUR SPACE LEARNING GUIDE</div><h2>🤖 COSMOS AI</h2><p>A simple built-in astronomy guide. It uses prepared explanations, not a live AI service.</p></div></div>
- <div class="card" style="max-width:700px"><h3>Ask a space question</h3><input id="ask" placeholder="Try: What is a black hole?" onkeydown="if(event.key==='Enter')askCosmos()"><button class="primary" style="margin-top:12px" onclick="askCosmos()">Ask COSMOS</button><div class="answer" id="reply">Hello explorer! Ask me about planets, stars, galaxies, the Moon, rockets or black holes.</div></div>`;
+function quizPage(){
+ return heading("Space Quiz Zone","Test your knowledge with a short astronomy challenge.","🧠")+
+ `<div class="card" style="max-width:650px">
+  <div class="eyebrow">MISSION KNOWLEDGE</div>
+  <h3 id="quizQuestion">Ready to begin your space quiz?</h3>
+  <div class="progress"><div id="quizProgress"></div></div>
+  <div id="quizOptions"></div>
+  <p id="quizStatus">Seven questions. One mission. Let's begin!</p>
+  <button class="primary" id="quizStart" onclick="startQuiz()">Start Quiz</button>
+ </div>`;
 }
-function askCosmos(){
- const q=document.getElementById("ask").value.toLowerCase();let a="I can help with planets, stars, galaxies, black holes, rockets, the Moon and space missions. Try asking about one of those topics.";
- if(q.includes("black hole"))a="A black hole is a region of space where gravity is so strong that nothing, not even light, can escape after crossing its event horizon.";
- else if(q.includes("saturn")||q.includes("ring"))a="Saturn is a giant planet famous for its bright rings, which are made mostly of pieces of ice and rock.";
- else if(q.includes("mars"))a="Mars is a rocky planet often called the Red Planet because iron minerals in its surface give it a reddish colour.";
- else if(q.includes("sun")||q.includes("star"))a="The Sun is a star at the centre of our solar system. Its energy supports life on Earth and its gravity keeps planets in orbit.";
- else if(q.includes("galaxy")||q.includes("universe"))a="A galaxy is a huge collection of stars, gas, dust and dark matter held together by gravity. Our solar system is in the Milky Way.";
- else if(q.includes("moon"))a="The Moon is Earth's natural satellite. It takes about a month to orbit Earth and its gravity helps create ocean tides.";
- else if(q.includes("rocket"))a="A rocket moves by expelling gas in one direction, producing thrust in the opposite direction. This is an example of Newton's third law.";
- document.getElementById("reply").textContent=a;
+function startQuiz(){
+ quizIndex=0;quizScore=0;
+ $("quizStart").style.display="none";
+ askQuestion();
 }
-function openGame(){
- let n=0;
- openModal("⭐ Cosmic Star Collector",`<p>Collect stars and see how high you can score!</p><div class="answer"><h2 id="starScore">Stars: 0</h2><button class="primary" id="collect">✨ Collect a star</button></div><p>Tap the button to collect a star. Try to beat your own score!</p>`);
- document.getElementById("collect").onclick=()=>{n++;document.getElementById("starScore").textContent="Stars: "+n};
+function askQuestion(){
+ if(quizIndex>=questions.length){
+  $("quizQuestion").textContent="Mission Complete! 🚀";
+  $("quizOptions").innerHTML="";
+  $("quizProgress").style.width="100%";
+  $("quizStatus").textContent=`You scored ${quizScore} out of ${questions.length}. Great exploring!`;
+  $("quizStart").textContent="Play Again";
+  $("quizStart").style.display="inline-block";
+  return;
+ }
+ const q=questions[quizIndex];
+ $("quizQuestion").textContent=`Question ${quizIndex+1}: ${q[0]}`;
+ $("quizProgress").style.width=(quizIndex/questions.length*100)+"%";
+ $("quizStatus").textContent=`Score: ${quizScore} · Question ${quizIndex+1} of ${questions.length}`;
+ $("quizOptions").innerHTML=q[1].map((a,i)=>
+  `<button class="option" onclick="answerQuestion(${i})">${a}</button>`).join("");
 }
+function answerQuestion(index){
+ if(index===questions[quizIndex][2])quizScore++;
+ quizIndex++;
+ askQuestion();
+}
+function assistantPage(){
+ return heading("COSMOS Guide","Ask a question and explore a prepared astronomy knowledge guide.","🤖")+
+ `<div class="card" style="max-width:700px">
+  <h3>What would you like to discover?</h3>
+  <input id="questionInput" placeholder="Ask about Mars, stars, galaxies, black holes...">
+  <button class="primary" style="margin-top:12px" onclick="askGuide()">Ask COSMOS</button>
+  <div class="answer" id="guideAnswer">Hello, explorer! I can explain planets, stars, galaxies, black holes, rockets and more.</div>
+  <p>This is an offline topic guide with prepared explanations, not a live generative AI service.</p>
+ </div>`;
+}
+function askGuide(){
+ const q=$("questionInput").value.toLowerCase();
+ let answer="Try asking about the Sun, planets, Mars, the Moon, stars, galaxies, black holes or rockets.";
+ if(q.includes("black hole"))answer="A black hole is a region of space where gravity is extremely strong. Beyond its event horizon, nothing can escape, not even light.";
+ else if(q.includes("mars"))answer="Mars is a rocky planet known as the Red Planet. Its reddish appearance comes from iron minerals in its surface material.";
+ else if(q.includes("saturn"))answer="Saturn is a gas giant with a spectacular ring system made mostly of ice and rocky particles.";
+ else if(q.includes("jupiter"))answer="Jupiter is the largest planet in our solar system. It has powerful storms, many moons and a faint ring system.";
+ else if(q.includes("sun"))answer="The Sun is the star at the centre of our solar system. Its energy supports life on Earth and its gravity holds the planets in orbit.";
+ else if(q.includes("moon"))answer="The Moon is Earth's natural satellite. Its gravity helps create ocean tides, and its phases change as it orbits Earth.";
+ else if(q.includes("galaxy"))answer="A galaxy is a huge system of stars, gas, dust and dark matter held together by gravity. Our solar system belongs to the Milky Way.";
+ else if(q.includes("rocket"))answer="Rockets move by expelling gas in one direction, creating thrust in the opposite direction. This follows Newton's third law of motion.";
+ else if(q.includes("star"))answer="Stars are enormous glowing spheres of hot plasma. They produce energy through nuclear fusion in their cores.";
+ $("guideAnswer").textContent=answer;
+}
+function starGame(){
+ let score=0;
+ openModal("⭐ Star Collector",`
+  <p>Collect stars to build your score. How many can you collect?</p>
+  <div class="answer">
+   <h2 id="starScore">Stars: 0</h2>
+   <button class="primary" id="collectStar">✨ Collect a Star</button>
+  </div>
+  <p>This is a simple mini-game. Your score resets when you close it.</p>
+ `);
+ $("collectStar").addEventListener("click",()=>{
+  score++;
+  $("starScore").textContent="Stars: "+score;
+ });
+}
+
 show("home");
 </script>
 </body>
