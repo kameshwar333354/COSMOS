@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Mission Control</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b1d;color:#fff;
+ font-family:Arial,sans-serif;
+ background-image:radial-gradient(circle at top,#25265c,#080b1d 65%);
+}
+header{text-align:center;padding:35px 18px}
+a{color:#b9a7ff;text-decoration:none}
+h1{font-size:clamp(38px,7vw,65px);margin:25px 0 10px}
+header p{color:#c5c8e9;line-height:1.6}
+.container{max-width:1050px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card,.detail{
+ background:#ffffff0b;border:1px solid #ffffff25;
+ border-radius:18px;padding:22px;
+}
+.card{transition:.25s}
+.card:hover{transform:translateY(-5px);background:#ffffff15}
+.card h2{color:#c6b5ff}
+.card p{color:#c7c9dd;line-height:1.6}
+button{
+ background:#7657e8;color:white;border:0;
+ padding:12px 18px;border-radius:10px;
+ cursor:pointer;font-weight:bold;
+}
+button:hover{background:#927aff}
+.detail{margin-top:25px;min-height:130px}
+footer{text-align:center;padding:35px;color:#999}
+</style>
+</head>
+<body>
+
+<header>
+<a href="../index.html">← Back to COSMOS Home</a>
+<h1>MISSION CONTROL</h1>
+<p>Discover humanity's greatest journeys beyond Earth.</p>
+</header>
+
+<main class="container">
+<div class="grid" id="missions"></div>
+
+<section class="detail" id="detail" aria-live="polite">
+<h2>Welcome, Commander!</h2>
+<p>Select a mission to explore its story.</p>
+</section>
+</main>
+
+<footer>COSMOS • Built by Ansh Kumar</footer>
+
+<script>
+const missions=[
+{
+name:"Apollo 11",
+year:"1969",
+agency:"NASA",
+description:"Apollo 11 carried the first humans to land on the Moon. Neil Armstrong and Buzz Aldrin walked on the lunar surface while Michael Collins remained in lunar orbit."
+},
+{
+name:"Voyager 1",
+year:"1977",
+agency:"NASA",
+description:"Voyager 1 explored Jupiter and Saturn before travelling into interstellar space. It continues to send scientific information toward Earth."
+},
+{
+name:"Hubble Space Telescope",
+year:"1990",
+agency:"NASA / ESA",
+description:"Hubble transformed astronomy by observing distant galaxies, stars, nebulae and planets from above Earth's atmosphere."
+},
+{
+name:"Mars Perseverance",
+year:"2020",
+agency:"NASA",
+description:"The Perseverance rover explores Mars, studies its geology and searches for signs of ancient microbial life."
+},
+{
+name:"James Webb Space Telescope",
+year:"2021",
+agency:"NASA / ESA / CSA",
+description:"The James Webb Space Telescope observes the universe in infrared light, helping scientists study early galaxies and distant worlds."
+},
+{
+name:"Chandrayaan-3",
+year:"2023",
+agency:"ISRO",
+description:"India's Chandrayaan-3 successfully achieved a soft landing near the lunar south polar region and deployed the Pragyan rover."
+}
+];
+
+const container=document.getElementById("missions");
+
+missions.forEach((mission,index)=>{
+ const card=document.createElement("article");
+ card.className="card";
+ card.innerHTML=`
+ <h2>${mission.name}</h2>
+ <p>${mission.year} · ${mission.agency}</p>
+ <button type="button">Explore Mission</button>
+ `;
+ card.querySelector("button").addEventListener("click",()=>{
+  const detail=document.getElementById("detail");
+  detail.replaceChildren();
+  const title=document.createElement("h2");
+  title.textContent=mission.name;
+  const info=document.createElement("p");
+  info.textContent=mission.year+" · "+mission.agency;
+  const description=document.createElement("p");
+  description.textContent=mission.description;
+  detail.append(title,info,description);
+ });
+ container.appendChild(card);
+});
+</script>
+
+</body>
+</html>
