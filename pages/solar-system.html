@@ -1,123 +1,240 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>COSMOS | Solar System Explorer</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: white;
-      background: radial-gradient(circle at top, #20205a, #070817 65%);
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-    header { padding: 25px 15px; }
-    header a { color: #b9a7ff; text-decoration: none; }
-    h1 { font-size: clamp(35px, 7vw, 60px); }
-    .intro { color: #c4c6e8; }
-    .planets {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 18px;
-      max-width: 950px;
-      padding: 25px;
-      margin: auto;
-    }
-    .planet {
-      padding: 22px 12px;
-      border: 1px solid #ffffff25;
-      border-radius: 18px;
-      background: #ffffff0b;
-      cursor: pointer;
-      transition: .25s;
-    }
-    .planet:hover {
-      transform: translateY(-6px);
-      background: #ffffff19;
-    }
-    .orb {
-      width: 75px;
-      height: 75px;
-      border-radius: 50%;
-      margin: 5px auto 15px;
-      box-shadow: inset -12px -8px 18px #0008, 0 0 22px #ffffff20;
-    }
-    .mercury { background: #aaa49d; }
-    .venus { background: #e4b878; }
-    .earth { background: linear-gradient(135deg, #2498e8, #39b66b); }
-    .mars { background: #c75b3d; }
-    .jupiter { background: #d7ad83; }
-    .saturn { background: #d8c18e; }
-    .uranus { background: #8bd6df; }
-    .neptune { background: #365edb; }
-    #details {
-      max-width: 700px;
-      min-height: 130px;
-      margin: 10px auto 40px;
-      padding: 25px;
-      border: 1px solid #ffffff25;
-      border-radius: 18px;
-      background: #ffffff0b;
-    }
-    button {
-      padding: 12px 20px;
-      color: white;
-      background: #6546d9;
-      border: 0;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSMOS | 3D Solar System</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#050713;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow-x:hidden;
+}
+header{text-align:center;padding:25px 15px}
+a{color:#b9a7ff;text-decoration:none}
+h1{font-size:clamp(35px,7vw,58px);margin:20px 0 10px}
+header p{color:#bfc5e8}
+main{max-width:1000px;margin:auto;padding:15px}
+.controls{
+ display:flex;justify-content:center;gap:10px;
+ flex-wrap:wrap;margin:20px 0;
+}
+button{
+ border:1px solid #ffffff30;
+ border-radius:10px;
+ padding:12px 18px;
+ background:#24204d;color:white;
+ cursor:pointer;
+}
+button:hover{background:#5541a0}
+#universe{
+ width:min(94vw,720px);
+ aspect-ratio:1;
+ position:relative;
+ margin:20px auto;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ background:radial-gradient(circle,#11132c 0%,#070918 65%,#050713 100%);
+ box-shadow:0 0 70px #29236a55;
+}
+.sun{
+ position:absolute;
+ width:7%;
+ aspect-ratio:1;
+ border-radius:50%;
+ background:radial-gradient(circle,#fff8b0,#ffbd32,#ff5c00);
+ box-shadow:0 0 25px #ffb52c,0 0 65px #ff7b1688;
+ z-index:5;
+}
+.orbit{
+ position:absolute;
+ border:1px solid #ffffff30;
+ border-radius:50%;
+ animation:orbit linear infinite;
+ animation-duration:var(--duration);
+}
+.orbit button{
+ position:absolute;
+ top:0;
+ left:50%;
+ transform:translate(-50%,-50%);
+ padding:0;
+ border:0;
+ border-radius:50%;
+ background:transparent;
+ width:var(--size);
+ height:var(--size);
+}
+.orbit button:hover{filter:brightness(1.5)}
+.planet{
+ display:block;
+ width:100%;
+ height:100%;
+ border-radius:50%;
+ box-shadow:inset -5px -4px 8px #0009,0 0 12px #ffffff35;
+}
+.mercury{background:#aaa49d}
+.venus{background:#dba66a}
+.earth{background:linear-gradient(135deg,#2499ef 40%,#43b96a 42%,#1666ad 70%)}
+.mars{background:#c65d3c}
+.jupiter{background:linear-gradient(#d8b18b 20%,#a66e4c 30%,#e5c5a0 45%,#ad7655 65%,#d7aa80)}
+.saturn{background:linear-gradient(#e4d2a2,#aa946c)}
+.saturn:after{
+ content:"";
+ display:block;
+ position:absolute;
+ width:170%;height:48%;
+ border:3px solid #c8b48c;
+ border-radius:50%;
+ top:25%;left:-35%;
+ transform:rotate(-20deg);
+}
+.uranus{background:#8ad9dd}
+.neptune{background:#345ed9}
+@keyframes orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#details{
+ max-width:700px;margin:25px auto;
+ padding:25px;
+ text-align:center;
+ background:#ffffff0b;
+ border:1px solid #ffffff25;
+ border-radius:18px;
+ min-height:155px;
+}
+#details h2{color:#c8b6ff}
+#details p{color:#d0d2e8;line-height:1.7}
+.legend{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:9px;margin:25px auto;
+}
+.legend button{font-size:13px}
+.note{text-align:center;color:#9299bd;font-size:13px}
+footer{text-align:center;padding:30px;color:#999}
+@media(max-width:500px){
+ #universe{width:96vw}
+ .controls button{padding:10px}
+}
+</style>
 </head>
 <body>
-  <header>
-    <a href="../index.html">← Back to COSMOS Home</a>
-    <h1>Solar System Explorer</h1>
-    <p class="intro">Explore the eight planets of our cosmic neighbourhood.</p>
-  </header>
 
-  <main>
-    <section class="planets" id="planets"></section>
-    <section id="details" aria-live="polite">
-      <h2>Welcome, Explorer!</h2>
-      <p>Select a planet to discover more about it.</p>
-    </section>
-  </main>
+<header>
+<a href="../index.html">← Back to COSMOS Home</a>
+<h1>🌌 SOLAR SYSTEM</h1>
+<p>Explore our cosmic neighbourhood. Select a planet to discover it.</p>
+</header>
 
-  <script>
-    const planets = [
-      ["Mercury", "Closest planet to the Sun. It has a heavily cratered surface."],
-      ["Venus", "The hottest planet, with a thick atmosphere."],
-      ["Earth", "Our home planet, known for its liquid water and life."],
-      ["Mars", "The Red Planet, with giant volcanoes and ancient river valleys."],
-      ["Jupiter", "The largest planet in our Solar System."],
-      ["Saturn", "A gas giant famous for its spectacular rings."],
-      ["Uranus", "An ice giant that rotates on its side."],
-      ["Neptune", "A distant ice giant with extremely fast winds."]
-    ];
+<main>
 
-    const container = document.getElementById("planets");
+<div class="controls">
+<button id="pause">⏸ Pause</button>
+<button data-speed="2">🐢 Slow</button>
+<button data-speed="1">▶ Normal</button>
+<button data-speed="0.5">⚡ Fast</button>
+</div>
 
-    planets.forEach(([name, description]) => {
-      const card = document.createElement("article");
-      card.className = "planet";
-      card.innerHTML = `
-        <div class="orb ${name.toLowerCase()}"></div>
-        <h2>${name}</h2>
-        <button type="button">Explore</button>
-      `;
-      card.querySelector("button").addEventListener("click", () => {
-        document.getElementById("details").innerHTML = `
-          <h2>${name}</h2>
-          <p>${description}</p>
-        `;
-      });
-      container.appendChild(card);
-    });
-  </script>
+<div id="universe">
+ <div class="sun" title="The Sun"></div>
+</div>
+
+<p class="note">Planet sizes and orbital distances are simplified for visualisation.</p>
+
+<div class="legend" id="planetButtons"></div>
+
+<section id="details" aria-live="polite">
+<h2>Welcome, Space Explorer!</h2>
+<p>Select any planet above or in the solar system to discover its secrets.</p>
+</section>
+
+</main>
+
+<footer>COSMOS • Built by Ansh Kumar</footer>
+
+<script>
+const planets=[
+{name:"Mercury",className:"mercury",size:9,orbit:13,
+duration:8,fact:"Mercury is the smallest planet and the closest planet to the Sun. It has extreme temperature changes."},
+{name:"Venus",className:"venus",size:14,orbit:22,
+duration:13,fact:"Venus is the hottest planet in our Solar System because of its thick atmosphere."},
+{name:"Earth",className:"earth",size:17,orbit:31,
+duration:19,fact:"Earth is our home planet. It has liquid water on its surface and is currently the only known world with life."},
+{name:"Mars",className:"mars",size:13,orbit:40,
+duration:25,fact:"Mars is called the Red Planet. Scientists are exploring it to understand whether life could have existed there."},
+{name:"Jupiter",className:"jupiter",size:34,orbit:50,
+duration:36,fact:"Jupiter is the largest planet. Its Great Red Spot is a gigantic storm."},
+{name:"Saturn",className:"saturn",size:29,orbit:61,
+duration:46,fact:"Saturn is famous for its beautiful rings, which are made mostly of ice and rocky material."},
+{name:"Uranus",className:"uranus",size:22,orbit:72,
+duration:58,fact:"Uranus is an ice giant that rotates almost on its side."},
+{name:"Neptune",className:"neptune",size:21,orbit:83,
+duration:72,fact:"Neptune is the farthest recognised planet from the Sun and has extremely powerful winds."}
+];
+
+const universe=document.getElementById("universe");
+const legend=document.getElementById("planetButtons");
+const details=document.getElementById("details");
+const orbits=[];
+
+function showPlanet(name,fact){
+ details.replaceChildren();
+ const title=document.createElement("h2");
+ title.textContent=name;
+ const description=document.createElement("p");
+ description.textContent=fact;
+ details.append(title,description);
+}
+
+planets.forEach(p=>{
+ const orbit=document.createElement("div");
+ orbit.className="orbit";
+ orbit.style.width=p.orbit+"%";
+ orbit.style.height=p.orbit+"%";
+ orbit.style.setProperty("--duration",p.duration+"s");
+ orbit.dataset.base=p.duration;
+ 
+ const planetButton=document.createElement("button");
+ planetButton.setAttribute("aria-label","Explore "+p.name);
+ planetButton.style.setProperty("--size",p.size+"px");
+ const sphere=document.createElement("span");
+ sphere.className="planet "+p.className;
+ planetButton.append(sphere);
+ planetButton.addEventListener("click",()=>showPlanet(p.name,p.fact));
+ orbit.append(planetButton);
+ universe.append(orbit);
+ orbits.push(orbit);
+
+ const quickButton=document.createElement("button");
+ quickButton.textContent=p.name;
+ quickButton.addEventListener("click",()=>showPlanet(p.name,p.fact));
+ legend.append(quickButton);
+});
+
+let paused=false;
+document.getElementById("pause").addEventListener("click",function(){
+ paused=!paused;
+ orbits.forEach(o=>{
+  o.style.animationPlayState=paused?"paused":"running";
+ });
+ this.textContent=paused?"▶ Resume":"⏸ Pause";
+});
+
+document.querySelectorAll("[data-speed]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const multiplier=Number(button.dataset.speed);
+  orbits.forEach(o=>{
+   o.style.animationDuration=(Number(o.dataset.base)*multiplier)+"s";
+  });
+ });
+});
+
+showPlanet("The Sun","The Sun is the star at the centre of our Solar System. Its gravity holds the planets in orbit.");
+</script>
+
 </body>
 </html>
+
