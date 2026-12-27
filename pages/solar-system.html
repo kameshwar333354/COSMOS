@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COSMOS | Solar System Explorer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: white;
+      background: radial-gradient(circle at top, #20205a, #070817 65%);
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    header { padding: 25px 15px; }
+    header a { color: #b9a7ff; text-decoration: none; }
+    h1 { font-size: clamp(35px, 7vw, 60px); }
+    .intro { color: #c4c6e8; }
+    .planets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 18px;
+      max-width: 950px;
+      padding: 25px;
+      margin: auto;
+    }
+    .planet {
+      padding: 22px 12px;
+      border: 1px solid #ffffff25;
+      border-radius: 18px;
+      background: #ffffff0b;
+      cursor: pointer;
+      transition: .25s;
+    }
+    .planet:hover {
+      transform: translateY(-6px);
+      background: #ffffff19;
+    }
+    .orb {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      margin: 5px auto 15px;
+      box-shadow: inset -12px -8px 18px #0008, 0 0 22px #ffffff20;
+    }
+    .mercury { background: #aaa49d; }
+    .venus { background: #e4b878; }
+    .earth { background: linear-gradient(135deg, #2498e8, #39b66b); }
+    .mars { background: #c75b3d; }
+    .jupiter { background: #d7ad83; }
+    .saturn { background: #d8c18e; }
+    .uranus { background: #8bd6df; }
+    .neptune { background: #365edb; }
+    #details {
+      max-width: 700px;
+      min-height: 130px;
+      margin: 10px auto 40px;
+      padding: 25px;
+      border: 1px solid #ffffff25;
+      border-radius: 18px;
+      background: #ffffff0b;
+    }
+    button {
+      padding: 12px 20px;
+      color: white;
+      background: #6546d9;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../index.html">← Back to COSMOS Home</a>
+    <h1>Solar System Explorer</h1>
+    <p class="intro">Explore the eight planets of our cosmic neighbourhood.</p>
+  </header>
+
+  <main>
+    <section class="planets" id="planets"></section>
+    <section id="details" aria-live="polite">
+      <h2>Welcome, Explorer!</h2>
+      <p>Select a planet to discover more about it.</p>
+    </section>
+  </main>
+
+  <script>
+    const planets = [
+      ["Mercury", "Closest planet to the Sun. It has a heavily cratered surface."],
+      ["Venus", "The hottest planet, with a thick atmosphere."],
+      ["Earth", "Our home planet, known for its liquid water and life."],
+      ["Mars", "The Red Planet, with giant volcanoes and ancient river valleys."],
+      ["Jupiter", "The largest planet in our Solar System."],
+      ["Saturn", "A gas giant famous for its spectacular rings."],
+      ["Uranus", "An ice giant that rotates on its side."],
+      ["Neptune", "A distant ice giant with extremely fast winds."]
+    ];
+
+    const container = document.getElementById("planets");
+
+    planets.forEach(([name, description]) => {
+      const card = document.createElement("article");
+      card.className = "planet";
+      card.innerHTML = `
+        <div class="orb ${name.toLowerCase()}"></div>
+        <h2>${name}</h2>
+        <button type="button">Explore</button>
+      `;
+      card.querySelector("button").addEventListener("click", () => {
+        document.getElementById("details").innerHTML = `
+          <h2>${name}</h2>
+          <p>${description}</p>
+        `;
+      });
+      container.appendChild(card);
+    });
+  </script>
+</body>
+</html>
