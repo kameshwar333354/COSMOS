@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,234 +8,240 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#050713;
- color:white;
- font-family:Arial,sans-serif;
- overflow-x:hidden;
+ margin:0;background:#030712;color:white;
+ font-family:Arial,sans-serif;overflow-x:hidden
 }
-header{text-align:center;padding:25px 15px}
-a{color:#b9a7ff;text-decoration:none}
-h1{font-size:clamp(35px,7vw,58px);margin:20px 0 10px}
-header p{color:#bfc5e8}
-main{max-width:1000px;margin:auto;padding:15px}
+header{text-align:center;padding:18px}
+h1{color:#75d8ff}
+a{color:#82dfff}
+#space{
+ width:100%;height:68vh;min-height:430px;
+ display:block;cursor:grab
+}
 .controls{
- display:flex;justify-content:center;gap:10px;
- flex-wrap:wrap;margin:20px 0;
+ display:flex;justify-content:center;flex-wrap:wrap;
+ gap:10px;padding:15px
 }
 button{
- border:1px solid #ffffff30;
- border-radius:10px;
- padding:12px 18px;
- background:#24204d;color:white;
- cursor:pointer;
+ padding:11px 17px;border:0;border-radius:9px;
+ background:#42bde9;color:#061522;
+ font-weight:bold;cursor:pointer
 }
-button:hover{background:#5541a0}
-#universe{
- width:min(94vw,720px);
- aspect-ratio:1;
- position:relative;
- margin:20px auto;
- display:flex;
- align-items:center;
- justify-content:center;
- border-radius:50%;
- background:radial-gradient(circle,#11132c 0%,#070918 65%,#050713 100%);
- box-shadow:0 0 70px #29236a55;
-}
-.sun{
- position:absolute;
- width:7%;
- aspect-ratio:1;
- border-radius:50%;
- background:radial-gradient(circle,#fff8b0,#ffbd32,#ff5c00);
- box-shadow:0 0 25px #ffb52c,0 0 65px #ff7b1688;
- z-index:5;
-}
-.orbit{
- position:absolute;
- border:1px solid #ffffff30;
- border-radius:50%;
- animation:orbit linear infinite;
- animation-duration:var(--duration);
-}
-.orbit button{
- position:absolute;
- top:0;
- left:50%;
- transform:translate(-50%,-50%);
- padding:0;
- border:0;
- border-radius:50%;
- background:transparent;
- width:var(--size);
- height:var(--size);
-}
-.orbit button:hover{filter:brightness(1.5)}
-.planet{
- display:block;
- width:100%;
- height:100%;
- border-radius:50%;
- box-shadow:inset -5px -4px 8px #0009,0 0 12px #ffffff35;
-}
-.mercury{background:#aaa49d}
-.venus{background:#dba66a}
-.earth{background:linear-gradient(135deg,#2499ef 40%,#43b96a 42%,#1666ad 70%)}
-.mars{background:#c65d3c}
-.jupiter{background:linear-gradient(#d8b18b 20%,#a66e4c 30%,#e5c5a0 45%,#ad7655 65%,#d7aa80)}
-.saturn{background:linear-gradient(#e4d2a2,#aa946c)}
-.saturn:after{
- content:"";
- display:block;
- position:absolute;
- width:170%;height:48%;
- border:3px solid #c8b48c;
- border-radius:50%;
- top:25%;left:-35%;
- transform:rotate(-20deg);
-}
-.uranus{background:#8ad9dd}
-.neptune{background:#345ed9}
-@keyframes orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-#details{
- max-width:700px;margin:25px auto;
- padding:25px;
- text-align:center;
- background:#ffffff0b;
- border:1px solid #ffffff25;
- border-radius:18px;
- min-height:155px;
-}
-#details h2{color:#c8b6ff}
-#details p{color:#d0d2e8;line-height:1.7}
-.legend{
- display:flex;flex-wrap:wrap;justify-content:center;
- gap:9px;margin:25px auto;
-}
-.legend button{font-size:13px}
-.note{text-align:center;color:#9299bd;font-size:13px}
-footer{text-align:center;padding:30px;color:#999}
-@media(max-width:500px){
- #universe{width:96vw}
- .controls button{padding:10px}
+button:hover{background:#9ceaff}
+#info{
+ max-width:700px;margin:10px auto 30px;
+ padding:18px;background:#101e34;
+ border:1px solid #345276;border-radius:14px;
+ text-align:center;line-height:1.6
 }
 </style>
 </head>
 <body>
-
 <header>
-<a href="../index.html">← Back to COSMOS Home</a>
-<h1>🌌 SOLAR SYSTEM</h1>
-<p>Explore our cosmic neighbourhood. Select a planet to discover it.</p>
+<h1>🌌 COSMOS 3D SOLAR SYSTEM</h1>
+<p>Explore our Solar System in 3D</p>
+<a href="../index.html">← Back to Home</a>
 </header>
 
-<main>
+<canvas id="space"></canvas>
 
 <div class="controls">
-<button id="pause">⏸ Pause</button>
-<button data-speed="2">🐢 Slow</button>
-<button data-speed="1">▶ Normal</button>
-<button data-speed="0.5">⚡ Fast</button>
+<button onclick="togglePause()">⏯ Pause / Resume</button>
+<button onclick="changeSpeed(0.5)">Slow</button>
+<button onclick="changeSpeed(1)">Normal</button>
+<button onclick="changeSpeed(2)">Fast</button>
+<button onclick="resetView()">Reset View</button>
 </div>
 
-<div id="universe">
- <div class="sun" title="The Sun"></div>
+<div id="info">
+<h2>☀️ The Sun</h2>
+<p>Select a planet to learn about it. Drag to rotate the view and scroll to zoom.</p>
 </div>
 
-<p class="note">Planet sizes and orbital distances are simplified for visualisation.</p>
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-<div class="legend" id="planetButtons"></div>
+const canvas=document.getElementById("space");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x030712);
 
-<section id="details" aria-live="polite">
-<h2>Welcome, Space Explorer!</h2>
-<p>Select any planet above or in the solar system to discover its secrets.</p>
-</section>
+const camera=new THREE.PerspectiveCamera(
+ 55,canvas.clientWidth/canvas.clientHeight,0.1,2000
+);
+camera.position.set(0,100,180);
 
-</main>
+const renderer=new THREE.WebGLRenderer({
+ canvas,antialias:true
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
 
-<footer>COSMOS • Built by Ansh Kumar</footer>
+scene.add(new THREE.AmbientLight(0xffffff,1.4));
 
-<script>
+const sunLight=new THREE.PointLight(0xffffff,1800,1000);
+scene.add(sunLight);
+
+const sun=new THREE.Mesh(
+ new THREE.SphereGeometry(9,48,48),
+ new THREE.MeshBasicMaterial({color:0xffaa22})
+);
+scene.add(sun);
+
+const stars=new THREE.BufferGeometry();
+const starPositions=[];
+for(let i=0;i<1800;i++){
+ starPositions.push(
+ (Math.random()-.5)*1000,
+ (Math.random()-.5)*1000,
+ (Math.random()-.5)*1000
+ );
+}
+stars.setAttribute(
+ "position",new THREE.Float32BufferAttribute(starPositions,3)
+);
+scene.add(new THREE.Points(
+ stars,new THREE.PointsMaterial({color:0xffffff,size:0.8})
+));
+
 const planets=[
-{name:"Mercury",className:"mercury",size:9,orbit:13,
-duration:8,fact:"Mercury is the smallest planet and the closest planet to the Sun. It has extreme temperature changes."},
-{name:"Venus",className:"venus",size:14,orbit:22,
-duration:13,fact:"Venus is the hottest planet in our Solar System because of its thick atmosphere."},
-{name:"Earth",className:"earth",size:17,orbit:31,
-duration:19,fact:"Earth is our home planet. It has liquid water on its surface and is currently the only known world with life."},
-{name:"Mars",className:"mars",size:13,orbit:40,
-duration:25,fact:"Mars is called the Red Planet. Scientists are exploring it to understand whether life could have existed there."},
-{name:"Jupiter",className:"jupiter",size:34,orbit:50,
-duration:36,fact:"Jupiter is the largest planet. Its Great Red Spot is a gigantic storm."},
-{name:"Saturn",className:"saturn",size:29,orbit:61,
-duration:46,fact:"Saturn is famous for its beautiful rings, which are made mostly of ice and rocky material."},
-{name:"Uranus",className:"uranus",size:22,orbit:72,
-duration:58,fact:"Uranus is an ice giant that rotates almost on its side."},
-{name:"Neptune",className:"neptune",size:21,orbit:83,
-duration:72,fact:"Neptune is the farthest recognised planet from the Sun and has extremely powerful winds."}
+ {name:"Mercury",size:1.3,distance:15,color:0xaaaaaa,
+  speed:.045,fact:"Mercury is the smallest planet and closest to the Sun."},
+ {name:"Venus",size:2.1,distance:23,color:0xe6b66a,
+  speed:.032,fact:"Venus has an extremely hot surface and a thick atmosphere."},
+ {name:"Earth",size:2.3,distance:33,color:0x2589ff,
+  speed:.025,fact:"Earth is our home planet and the only world known to support life."},
+ {name:"Mars",size:1.8,distance:43,color:0xd95b37,
+  speed:.019,fact:"Mars is known as the Red Planet."},
+ {name:"Jupiter",size:6.5,distance:62,color:0xd5a16b,
+  speed:.011,fact:"Jupiter is the largest planet in our Solar System."},
+ {name:"Saturn",size:5.4,distance:83,color:0xe8d39a,
+  speed:.008,fact:"Saturn is famous for its spectacular rings."},
+ {name:"Uranus",size:3.7,distance:105,color:0x79d9df,
+  speed:.006,fact:"Uranus rotates on its side compared with most planets."},
+ {name:"Neptune",size:3.5,distance:126,color:0x315de5,
+  speed:.004,fact:"Neptune is a distant, cold ice giant."}
 ];
 
-const universe=document.getElementById("universe");
-const legend=document.getElementById("planetButtons");
-const details=document.getElementById("details");
-const orbits=[];
+const objects=[];
+const orbitLines=[];
 
-function showPlanet(name,fact){
- details.replaceChildren();
- const title=document.createElement("h2");
- title.textContent=name;
- const description=document.createElement("p");
- description.textContent=fact;
- details.append(title,description);
-}
+planets.forEach((p)=>{
+ const geometry=new THREE.SphereGeometry(p.size,32,32);
+ const material=new THREE.MeshStandardMaterial({
+  color:p.color,roughness:.8
+ });
+ const mesh=new THREE.Mesh(geometry,material);
+ scene.add(mesh);
 
-planets.forEach(p=>{
- const orbit=document.createElement("div");
- orbit.className="orbit";
- orbit.style.width=p.orbit+"%";
- orbit.style.height=p.orbit+"%";
- orbit.style.setProperty("--duration",p.duration+"s");
- orbit.dataset.base=p.duration;
- 
- const planetButton=document.createElement("button");
- planetButton.setAttribute("aria-label","Explore "+p.name);
- planetButton.style.setProperty("--size",p.size+"px");
- const sphere=document.createElement("span");
- sphere.className="planet "+p.className;
- planetButton.append(sphere);
- planetButton.addEventListener("click",()=>showPlanet(p.name,p.fact));
- orbit.append(planetButton);
- universe.append(orbit);
- orbits.push(orbit);
+ const ringGeometry=new THREE.RingGeometry(
+  p.distance-.08,p.distance+.08,120
+ );
+ const ringMaterial=new THREE.MeshBasicMaterial({
+  color:0x52617a,side:THREE.DoubleSide
+ });
+ const ring=new THREE.Mesh(ringGeometry,ringMaterial);
+ ring.rotation.x=Math.PI/2;
+ scene.add(ring);
+ orbitLines.push(ring);
 
- const quickButton=document.createElement("button");
- quickButton.textContent=p.name;
- quickButton.addEventListener("click",()=>showPlanet(p.name,p.fact));
- legend.append(quickButton);
+ let saturnRing=null;
+ if(p.name==="Saturn"){
+  saturnRing=new THREE.Mesh(
+   new THREE.RingGeometry(7,10,64),
+   new THREE.MeshBasicMaterial({
+    color:0xd9c18b,side:THREE.DoubleSide
+   })
+  );
+  saturnRing.rotation.x=Math.PI/2.3;
+  mesh.add(saturnRing);
+ }
+ objects.push({mesh,data:p,angle:Math.random()*6.28});
 });
 
 let paused=false;
-document.getElementById("pause").addEventListener("click",function(){
- paused=!paused;
- orbits.forEach(o=>{
-  o.style.animationPlayState=paused?"paused":"running";
- });
- this.textContent=paused?"▶ Resume":"⏸ Pause";
+let speed=1;
+let dragging=false;
+let lastX=0,lastY=0;
+let rotationX=0,rotationY=0;
+let zoom=180;
+
+function togglePause(){paused=!paused}
+function changeSpeed(v){speed=v}
+function resetView(){
+ rotationX=0;rotationY=0;zoom=180;
+}
+window.togglePause=togglePause;
+window.changeSpeed=changeSpeed;
+window.resetView=resetView;
+
+canvas.addEventListener("pointerdown",e=>{
+ dragging=true;lastX=e.clientX;lastY=e.clientY;
+ canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointerup",()=>dragging=false);
+canvas.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ rotationY+=(e.clientX-lastX)*.006;
+ rotationX+=(e.clientY-lastY)*.006;
+ lastX=e.clientX;lastY=e.clientY;
+});
+canvas.addEventListener("wheel",e=>{
+ zoom=Math.max(90,Math.min(400,zoom+e.deltaY*.15));
+},{passive:true});
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+canvas.addEventListener("click",e=>{
+ const rect=canvas.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(objects.map(o=>o.mesh));
+ if(hits.length){
+  const found=objects.find(o=>o.mesh===hits[0].object);
+  document.getElementById("info").innerHTML="";
+  const heading=document.createElement("h2");
+  heading.textContent="🪐 "+found.data.name;
+  const paragraph=document.createElement("p");
+  paragraph.textContent=found.data.fact;
+  const info=document.getElementById("info");
+  info.append(heading,paragraph);
+ }
 });
 
-document.querySelectorAll("[data-speed]").forEach(button=>{
- button.addEventListener("click",()=>{
-  const multiplier=Number(button.dataset.speed);
-  orbits.forEach(o=>{
-   o.style.animationDuration=(Number(o.dataset.base)*multiplier)+"s";
+function animate(){
+ requestAnimationFrame(animate);
+ if(!paused){
+  objects.forEach(o=>{
+   o.angle+=o.data.speed*speed;
+   o.mesh.position.set(
+    Math.cos(o.angle)*o.data.distance,
+    0,
+    Math.sin(o.angle)*o.data.distance
+   );
+   o.mesh.rotation.y+=.01*speed;
   });
- });
-});
+ }
+ camera.position.set(
+  Math.sin(rotationY)*zoom,
+  100+rotationX*30,
+  Math.cos(rotationY)*zoom
+ );
+ camera.lookAt(0,0,0);
+ renderer.render(scene,camera);
+}
+animate();
 
-showPlanet("The Sun","The Sun is the star at the centre of our Solar System. Its gravity holds the planets in orbit.");
+function resize(){
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h,false);
+}
+new ResizeObserver(resize).observe(canvas);
 </script>
-
 </body>
 </html>
-
