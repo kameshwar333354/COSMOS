@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Planet Explorer</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(circle at top,#18345c,#050914 75%);
+ color:white;font-family:Arial,sans-serif
+}
+header{text-align:center;padding:30px 15px}
+h1{color:#79dcff;font-size:36px}
+a{color:#8cddff}
+main{max-width:1050px;margin:auto;padding:20px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:15px
+}
+.card{
+ background:#12213a;border:1px solid #345276;
+ border-radius:14px;padding:20px;text-align:center;
+ cursor:pointer;transition:.2s
+}
+.card:hover{transform:translateY(-5px);background:#203957}
+.planet{font-size:55px}
+.card h2{color:#82dcff}
+#details{
+ display:none;margin-top:25px;padding:25px;
+ background:#142845;border:1px solid #456488;
+ border-radius:15px;line-height:1.7
+}
+button{
+ padding:11px 17px;border:0;border-radius:9px;
+ background:#54c8f2;color:#061522;
+ font-weight:bold;cursor:pointer
+}
+footer{text-align:center;padding:25px;color:#9eb6ce}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🪐 COSMOS PLANET EXPLORER</h1>
+<p>Choose a planet and explore its world!</p>
+<a href="../index.html">← Back to Home</a>
+</header>
+
+<main>
+<h2>Our Eight Planets</h2>
+<p>Select any planet to discover more.</p>
+
+<div class="grid" id="planets"></div>
+
+<section id="details" aria-live="polite"></section>
+</main>
+
+<footer>Built by Ansh Kumar | COSMOS 🌌</footer>
+
+<script>
+const planetData=[
+{
+name:"Mercury",emoji:"⚫",type:"Terrestrial planet",
+distance:"57.9 million km",
+moons:"0",
+year:"88 Earth days",
+fact:"Mercury is the smallest planet and the closest planet to the Sun. It has a heavily cratered surface."
+},
+{
+name:"Venus",emoji:"🟡",type:"Terrestrial planet",
+distance:"108.2 million km",
+moons:"0",
+year:"225 Earth days",
+fact:"Venus has a thick atmosphere rich in carbon dioxide. It is the hottest planet in our Solar System."
+},
+{
+name:"Earth",emoji:"🌍",type:"Terrestrial planet",
+distance:"149.6 million km",
+moons:"1",
+year:"365.25 days",
+fact:"Earth is our home planet. It has liquid water on its surface and is the only planet known to support life."
+},
+{
+name:"Mars",emoji:"🔴",type:"Terrestrial planet",
+distance:"227.9 million km",
+moons:"2",
+year:"687 Earth days",
+fact:"Mars is called the Red Planet. It has giant volcanoes, valleys, polar ice, and evidence of ancient flowing water."
+},
+{
+name:"Jupiter",emoji:"🟠",type:"Gas giant",
+distance:"778.6 million km",
+moons:"95 known moons",
+year:"11.86 Earth years",
+fact:"Jupiter is the largest planet. Its Great Red Spot is a giant storm that has been observed for centuries."
+},
+{
+name:"Saturn",emoji:"🪐",type:"Gas giant",
+distance:"1.43 billion km",
+moons:"146 known moons",
+year:"29.45 Earth years",
+fact:"Saturn is famous for its beautiful rings, which are made mostly of ice and rocky particles."
+},
+{
+name:"Uranus",emoji:"🔵",type:"Ice giant",
+distance:"2.87 billion km",
+moons:"28 known moons",
+year:"84 Earth years",
+fact:"Uranus rotates on its side. Its atmosphere contains methane, which contributes to its blue-green colour."
+},
+{
+name:"Neptune",emoji:"🔷",type:"Ice giant",
+distance:"4.5 billion km",
+moons:"16 known moons",
+year:"165 Earth years",
+fact:"Neptune is the most distant planet from the Sun. It has powerful winds and a deep blue appearance."
+}
+];
+
+const container=document.getElementById("planets");
+const details=document.getElementById("details");
+
+planetData.forEach(planet=>{
+ const card=document.createElement("article");
+ card.className="card";
+
+ const emoji=document.createElement("div");
+ emoji.className="planet";
+ emoji.textContent=planet.emoji;
+
+ const title=document.createElement("h2");
+ title.textContent=planet.name;
+
+ const type=document.createElement("p");
+ type.textContent=planet.type;
+
+ const button=document.createElement("button");
+ button.textContent="Explore Planet";
+
+ button.onclick=()=>{
+  details.style.display="block";
+  details.innerHTML="";
+
+  const heading=document.createElement("h2");
+  heading.textContent=planet.emoji+" "+planet.name;
+
+  const fact=document.createElement("p");
+  fact.textContent=planet.fact;
+
+  const list=document.createElement("p");
+  list.textContent=
+   "Type: "+planet.type+
+   " | Distance from Sun: "+planet.distance+
+   " | Moons: "+planet.moons+
+   " | Orbital period: "+planet.year;
+
+  const close=document.createElement("button");
+  close.textContent="Close";
+  close.onclick=()=>details.style.display="none";
+
+  details.append(heading,fact,list,close);
+  details.scrollIntoView({behavior:"smooth"});
+ };
+
+ card.append(emoji,title,type,button);
+ container.appendChild(card);
+});
+</script>
+
+</body>
+</html>
