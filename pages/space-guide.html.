@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Space Guide</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;color:white;
+ background:radial-gradient(circle at top,#17365e,#050914 70%);
+ min-height:100vh
+}
+header{text-align:center;padding:25px}
+h1{color:#78d9ff;font-size:36px}
+main{max-width:750px;margin:auto}
+.panel{
+ background:#101e34;padding:22px;
+ border:1px solid #345276;border-radius:18px
+}
+#chat{
+ height:350px;overflow-y:auto;
+ background:#091426;padding:15px;
+ border-radius:12px;margin-bottom:15px
+}
+.message{padding:12px;margin:10px 0;border-radius:12px;line-height:1.5}
+.user{background:#194b70;text-align:right}
+.bot{background:#20344e}
+.controls{display:flex;gap:8px}
+input{
+ flex:1;min-width:0;padding:13px;
+ border-radius:9px;border:1px solid #52718f;
+ background:#081426;color:white;font-size:16px
+}
+button{
+ padding:12px 17px;border:0;border-radius:9px;
+ background:#52c7f4;color:#071522;
+ font-weight:bold;cursor:pointer
+}
+button:hover{background:#9be5ff}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.suggestions button{font-size:13px}
+.home{color:#8bdcff}
+</style>
+</head>
+<body>
+<header>
+<h1>🤖 COSMOS SPACE GUIDE</h1>
+<p>Explore the universe through questions!</p>
+<a class="home" href="../index.html">← Back to Home</a>
+</header>
+
+<main class="panel">
+<h2>Ask your space question 🌌</h2>
+<div class="suggestions">
+<button onclick="ask('What is a black hole?')">Black holes</button>
+<button onclick="ask('Tell me about Mars')">Mars</button>
+<button onclick="ask('What is a galaxy?')">Galaxies</button>
+<button onclick="ask('What is the Sun?')">The Sun</button>
+</div>
+
+<div id="chat" aria-live="polite">
+<div class="message bot">
+Hello, explorer! 👋 Ask me about planets, stars, galaxies,
+space missions, and the universe.
+</div>
+</div>
+
+<div class="controls">
+<input id="question" placeholder="Type your question..."
+onkeydown="if(event.key==='Enter')ask()">
+<button onclick="ask()">Ask 🚀</button>
+</div>
+</main>
+
+<script>
+const knowledge = [
+{
+keys:["black hole","black holes"],
+answer:"A black hole is a region of space where gravity is so strong that nothing, not even light, can escape once it crosses the event horizon."
+},
+{
+keys:["mars","red planet"],
+answer:"Mars is the fourth planet from the Sun. It is called the Red Planet because iron-rich dust gives its surface a reddish appearance."
+},
+{
+keys:["jupiter","largest planet"],
+answer:"Jupiter is the largest planet in our Solar System. It is a gas giant and has a famous storm called the Great Red Spot."
+},
+{
+keys:["saturn","rings"],
+answer:"Saturn is a gas giant famous for its spectacular ring system, made mostly of ice and rocky particles."
+},
+{
+keys:["sun","sunlight"],
+answer:"The Sun is the star at the centre of our Solar System. Its energy comes from nuclear fusion in its core."
+},
+{
+keys:["moon"],
+answer:"The Moon is Earth's natural satellite. It reflects sunlight and takes about a month to complete its cycle of phases."
+},
+{
+keys:["galaxy","galaxies","milky way"],
+answer:"A galaxy is a huge collection of stars, gas, dust, and dark matter held together by gravity. Our Solar System is in the Milky Way."
+},
+{
+keys:["universe","big bang"],
+answer:"The universe includes all space, time, matter, and energy. The leading scientific model says it began expanding from an extremely hot, dense state about 13.8 billion years ago."
+},
+{
+keys:["star","stars"],
+answer:"Stars are enormous, glowing balls of hot plasma. They produce energy through nuclear fusion in their cores."
+},
+{
+keys:["nebula"],
+answer:"A nebula is a vast cloud of gas and dust in space. Some nebulae are places where new stars form."
+},
+{
+keys:["nasa"],
+answer:"NASA is the United States space agency. It studies Earth, the Solar System, and the universe and conducts space exploration missions."
+},
+{
+keys:["isro","chandrayaan"],
+answer:"ISRO is India's space agency. Its Chandrayaan missions explore the Moon, and Chandrayaan-3 achieved a successful lunar landing in 2023."
+},
+{
+keys:["james webb","webb telescope"],
+answer:"The James Webb Space Telescope observes the universe mainly in infrared light, helping scientists study distant galaxies, stars, and exoplanets."
+},
+{
+keys:["apollo 11"],
+answer:"Apollo 11 was the 1969 NASA mission that first landed humans on the Moon."
+},
+{
+keys:["light year","light-year"],
+answer:"A light-year is a unit of distance. It is the distance light travels in one year, about 9.46 trillion kilometres."
+},
+{
+keys:["exoplanet"],
+answer:"An exoplanet is a planet that orbits a star outside our Solar System."
+},
+{
+keys:["astronaut"],
+answer:"An astronaut is a person trained to travel and work in space."
+}
+];
+
+function addMessage(text,type){
+ const chat=document.getElementById("chat");
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function ask(suggestion){
+ const input=document.getElementById("question");
+ const q=(suggestion||input.value).trim().toLowerCase();
+ if(!q)return;
+
+ addMessage(q,"user");
+ input.value="";
+
+ const match=knowledge.find(item=>
+ item.keys.some(key=>q.includes(key))
+ );
+
+ if(match){
+ addMessage(match.answer,"bot");
+ }else{
+ addMessage(
+ "I don't have a built-in answer for that question yet. Try asking about planets, stars, black holes, galaxies, NASA, ISRO, or space missions!",
+ "bot"
+ );
+ }
+}
+</script>
+</body>
+</html>
