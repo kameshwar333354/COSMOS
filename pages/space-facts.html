@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Space Facts</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:radial-gradient(circle at top,#18345c,#050914 75%);
+}
+header{text-align:center;padding:35px 15px}
+h1{color:#79dcff;font-size:36px}
+header p{color:#c5d8ed}
+a{color:#8cddff}
+main{max-width:850px;margin:auto;padding:20px}
+.panel{
+ background:#11213a;
+ border:1px solid #345276;
+ border-radius:18px;
+ padding:25px;
+ text-align:center;
+ box-shadow:0 10px 35px #0005;
+}
+.label{color:#8cddff;font-size:14px;text-transform:uppercase}
+#fact{
+ font-size:23px;
+ line-height:1.6;
+ min-height:130px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+}
+.controls{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+ margin-top:15px;
+}
+button,select{
+ padding:12px 16px;
+ border:0;
+ border-radius:9px;
+ font-size:15px;
+ cursor:pointer;
+}
+button{
+ background:#4dc6f2;
+ color:#061522;
+ font-weight:bold;
+}
+button:hover{background:#9be8ff}
+select{background:#203b60;color:white}
+.stats{
+ display:flex;
+ justify-content:center;
+ gap:30px;
+ margin-top:22px;
+ color:#c7dcf0;
+ flex-wrap:wrap;
+}
+.stats strong{color:#75dcff}
+.daily{
+ margin-top:20px;
+ background:#182c49;
+ padding:18px;
+ border-radius:12px;
+ line-height:1.6;
+}
+footer{text-align:center;padding:30px;color:#9eb6ce}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌌 COSMOS SPACE FACTS</h1>
+<p>Discover something amazing about the universe!</p>
+<a href="../index.html">← Back to Home</a>
+</header>
+
+<main>
+<div class="panel">
+ <p class="label">✨ Random Space Fact</p>
+ <div id="fact">Click the button to discover your first space fact!</div>
+
+ <div class="controls">
+  <select id="category" onchange="newFact()">
+   <option value="All">All Categories</option>
+   <option value="Planets">Planets</option>
+   <option value="Stars">Stars</option>
+   <option value="Galaxies">Galaxies</option>
+   <option value="Missions">Space Missions</option>
+   <option value="Moon">Moon</option>
+  </select>
+  <button onclick="newFact()">🎲 New Fact</button>
+  <button onclick="showDaily()">🌟 Fact of the Day</button>
+ </div>
+
+ <div class="stats">
+  <div>Facts explored: <strong id="count">0</strong></div>
+  <div>Available facts: <strong id="total">0</strong></div>
+ </div>
+
+ <div class="daily" id="daily" style="display:none">
+  <strong>🌟 Today's Space Fact</strong>
+  <p id="dailyText"></p>
+ </div>
+</div>
+</main>
+
+<footer>Built by Ansh Kumar | COSMOS 🚀</footer>
+
+<script>
+const facts=[
+{category:"Planets",text:"Jupiter is the largest planet in our Solar System."},
+{category:"Planets",text:"Mercury is the closest planet to the Sun."},
+{category:"Planets",text:"Venus rotates in the opposite direction to most planets."},
+{category:"Planets",text:"Uranus rotates on its side compared with most planets."},
+{category:"Planets",text:"Neptune is the most distant of the eight planets from the Sun."},
+{category:"Planets",text:"Mars has the largest volcano known in the Solar System, Olympus Mons."},
+{category:"Planets",text:"Saturn's rings are made mostly of ice and rocky particles."},
+{category:"Stars",text:"The Sun is a star at the centre of our Solar System."},
+{category:"Stars",text:"Stars produce energy through nuclear fusion in their cores."},
+{category:"Stars",text:"The Sun's light takes about 8 minutes and 20 seconds to reach Earth."},
+{category:"Stars",text:"A neutron star is an extremely dense remnant of a massive star."},
+{category:"Stars",text:"Some stars are much larger than our Sun."},
+{category:"Galaxies",text:"Our Solar System is located in the Milky Way galaxy."},
+{category:"Galaxies",text:"Galaxies contain stars, gas, dust and dark matter."},
+{category:"Galaxies",text:"The Andromeda Galaxy is a large galaxy near the Milky Way."},
+{category:"Galaxies",text:"A light-year measures distance, not time."},
+{category:"Galaxies",text:"The observable universe contains billions of galaxies."},
+{category:"Missions",text:"Sputnik 1 was the first artificial satellite, launched in 1957."},
+{category:"Missions",text:"Apollo 11 landed humans on the Moon in 1969."},
+{category:"Missions",text:"Voyager 1 launched in 1977 and has entered interstellar space."},
+{category:"Missions",text:"India's Chandrayaan-3 successfully landed on the Moon in 2023."},
+{category:"Missions",text:"The James Webb Space Telescope launched in December 2021."},
+{category:"Missions",text:"The International Space Station is a laboratory orbiting Earth."},
+{category:"Moon",text:"The Moon is Earth's only natural satellite."},
+{category:"Moon",text:"The Moon takes about 27.3 days to orbit Earth relative to distant stars."},
+{category:"Moon",text:"The Moon's gravity contributes to Earth's ocean tides."},
+{category:"Moon",text:"The Moon has many craters formed by impacts."},
+{category:"Moon",text:"The Moon reflects sunlight rather than producing its own visible light."}
+];
+
+let count=0;
+let previous=-1;
+
+const factBox=document.getElementById("fact");
+const category=document.getElementById("category");
+
+document.getElementById("total").textContent=facts.length;
+
+function newFact(){
+ const selected=category.value;
+ const available=facts.filter(f=>
+  selected==="All"||f.category===selected
+ );
+
+ if(!available.length)return;
+
+ let chosen;
+ do{
+  chosen=Math.floor(Math.random()*available.length);
+ }while(available.length>1&&chosen===previous);
+
+ previous=chosen;
+ factBox.textContent=available[chosen].text;
+ count++;
+ document.getElementById("count").textContent=count;
+ document.getElementById("daily").style.display="none";
+}
+
+function showDaily(){
+ const day=Math.floor(Date.now()/86400000);
+ const chosen=facts[day%facts.length];
+ document.getElementById("dailyText").textContent=chosen.text;
+ document.getElementById("daily").style.display="block";
+}
+</script>
+</body>
+</html>
+
