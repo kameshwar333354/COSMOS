@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Space Weather</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b19;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ text-align:center;padding:35px 15px;
+ background:linear-gradient(130deg,#183d65,#071020)
+}
+h1{color:#7bdcff}
+a{color:#8cddff}
+main{max-width:1050px;margin:auto;padding:22px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:18px
+}
+.card{
+ background:#12213a;border:1px solid #345276;
+ border-radius:15px;padding:22px
+}
+.icon{font-size:42px}
+h2{color:#83dfff}
+button{
+ padding:12px 17px;border:0;border-radius:9px;
+ background:#54c8f2;color:#061522;
+ font-weight:bold;cursor:pointer
+}
+button:hover{background:#9be8ff}
+#fact{
+ margin-top:20px;padding:20px;
+ background:#182c49;border-radius:12px;
+ line-height:1.7;min-height:80px
+}
+footer{text-align:center;padding:25px;color:#9eb6ce}
+</style>
+</head>
+<body>
+
+<header>
+<h1>☀️ COSMOS SPACE WEATHER</h1>
+<p>Discover how the Sun influences Earth and space.</p>
+<a href="../index.html">← Back to Home</a>
+</header>
+
+<main>
+<h2>Explore Space Weather</h2>
+
+<div class="grid">
+ <article class="card">
+  <div class="icon">☀️</div>
+  <h2>Solar Flares</h2>
+  <p>Solar flares are sudden bursts of energy and radiation from the Sun. They can affect radio communications and some spacecraft operations.</p>
+ </article>
+
+ <article class="card">
+  <div class="icon">🌈</div>
+  <h2>Auroras</h2>
+  <p>Auroras are colourful lights in the sky created when charged particles interact with gases in Earth's upper atmosphere.</p>
+ </article>
+
+ <article class="card">
+  <div class="icon">🧲</div>
+  <h2>Magnetic Field</h2>
+  <p>Earth's magnetic field helps protect our planet from many charged particles arriving from the Sun.</p>
+ </article>
+
+ <article class="card">
+  <div class="icon">🌬️</div>
+  <h2>Solar Wind</h2>
+  <p>The solar wind is a continuous flow of charged particles released by the Sun into space.</p>
+ </article>
+
+ <article class="card">
+  <div class="icon">💥</div>
+  <h2>Coronal Mass Ejections</h2>
+  <p>These are large releases of plasma and magnetic field from the Sun. Some can cause geomagnetic storms near Earth.</p>
+ </article>
+
+ <article class="card">
+  <div class="icon">🛰️</div>
+  <h2>Space Technology</h2>
+  <p>Space weather monitoring helps scientists protect satellites, communication systems, and power infrastructure.</p>
+ </article>
+</div>
+
+<h2>🎲 Space Weather Fact Generator</h2>
+<button onclick="showFact()">Discover a Fact</button>
+<div id="fact" aria-live="polite">
+Click the button to discover a space weather fact!
+</div>
+
+</main>
+
+<footer>Built by Ansh Kumar | COSMOS 🌌</footer>
+
+<script>
+const facts=[
+"Solar activity follows a cycle that averages about 11 years.",
+"Auroras can occur around both Earth's North and South magnetic regions.",
+"The solar wind travels throughout the Solar System.",
+"Solar flares release energy across the electromagnetic spectrum.",
+"Earth's magnetosphere interacts with the solar wind.",
+"Scientists use spacecraft to monitor solar activity.",
+"Strong geomagnetic storms can affect radio communication and satellite operations.",
+"The Sun is the main source of space weather in our Solar System."
+];
+
+let last=-1;
+
+function showFact(){
+ let index;
+ do{
+  index=Math.floor(Math.random()*facts.length);
+ }while(index===last);
+ last=index;
+ document.getElementById("fact").textContent=facts[index];
+}
+</script>
+
+</body>
+</html>
