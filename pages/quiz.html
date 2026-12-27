@@ -3,180 +3,231 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>COSMOS | Ultimate Space Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSMOS | Space Quiz</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;color:white;
- font-family:Arial,sans-serif;
- background:radial-gradient(circle at top,#29245f,#080b1d 70%);
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:radial-gradient(circle at top,#172b50,#050914 65%);
+  color:white;
+  min-height:100vh;
+  padding:25px 15px;
 }
-header{text-align:center;padding:30px 15px}
-a{color:#c3b1ff;text-decoration:none}
-h1{font-size:clamp(36px,7vw,60px)}
-header p{color:#c8c8e5}
-.container{max-width:750px;margin:auto;padding:20px}
-.panel{
- background:#ffffff0c;border:1px solid #ffffff25;
- border-radius:20px;padding:25px;margin-bottom:20px;
+header{text-align:center;padding:20px}
+header h1{font-size:36px;color:#79d7ff}
+header p{color:#c5d5e8}
+.container{
+  max-width:750px;
+  margin:20px auto;
+  background:#101c31;
+  border:1px solid #30476a;
+  border-radius:18px;
+  padding:25px;
 }
+button,select{
+  padding:12px 18px;
+  border:0;
+  border-radius:9px;
+  cursor:pointer;
+  font-size:15px;
+}
+select{background:#243b5c;color:white}
 button{
- border:0;border-radius:11px;padding:13px 18px;
- background:#7657e8;color:white;font-weight:bold;
- cursor:pointer;margin:5px;
+  background:#42b9ed;
+  color:#06111e;
+  font-weight:bold;
 }
-button:hover{background:#927aff}
-.option{
- display:block;width:100%;text-align:left;
- background:#ffffff12;border:1px solid #ffffff20;
- margin:12px 0;padding:16px;
+button:hover{background:#83dcff}
+.info{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  color:#b8d7f2;
+  margin-bottom:20px;
 }
-.option:disabled{cursor:default;opacity:1}
-.correct{background:#176c48!important}
-.wrong{background:#8c303b!important}
-#feedback{min-height:25px;color:#d3c5ff}
-#progress{color:#bcb5e8}
-.hidden{display:none}
-footer{text-align:center;padding:30px;color:#999}
+#question{font-size:23px;line-height:1.4}
+.answers{
+  display:grid;
+  gap:12px;
+  margin:22px 0;
+}
+.answer{
+  background:#1c3150;
+  color:white;
+  text-align:left;
+  border:1px solid #405b7d;
+}
+.answer:hover{background:#29496e}
+.answer:disabled{cursor:default;opacity:1}
+.correct{background:#17613f!important}
+.wrong{background:#79333c!important}
+#feedback{min-height:28px;font-weight:bold}
+#result{text-align:center;display:none}
+#result h2{color:#79d7ff}
+.home{
+  display:inline-block;
+  color:#8bdcff;
+  margin:15px;
+}
 </style>
 </head>
 <body>
 
 <header>
-<a href="../index.html">← Back to COSMOS Home</a>
-<h1>ULTIMATE SPACE QUIZ</h1>
-<p>Test your knowledge of the universe!</p>
+  <h1>🌌 COSMOS QUIZ</h1>
+  <p>Test your knowledge of the universe!</p>
+  <a class="home" href="../index.html">← Back to Home</a>
 </header>
 
-<main class="container">
-<section class="panel" id="start">
-<h2>🧠 Ready, Explorer?</h2>
-<p>20 questions about planets, stars, galaxies and space missions.</p>
-<p>Choose your difficulty:</p>
-<button onclick="startQuiz('easy')">Easy</button>
-<button onclick="startQuiz('medium')">Medium</button>
-<button onclick="startQuiz('hard')">Hard</button>
-</section>
+<div class="container">
+  <div id="setup">
+    <h2>Choose your difficulty</h2>
+    <select id="difficulty">
+      <option value="Easy">Easy</option>
+      <option value="Medium">Medium</option>
+      <option value="Hard">Hard</option>
+    </select>
+    <button onclick="startQuiz()">Start Quiz 🚀</button>
+  </div>
 
-<section class="panel hidden" id="game">
-<p id="progress"></p>
-<h2 id="question"></h2>
-<div id="options"></div>
-<p id="feedback" aria-live="polite"></p>
-<button id="next" class="hidden" onclick="nextQuestion()">Next Question →</button>
-</section>
+  <div id="quiz" style="display:none">
+    <div class="info">
+      <span id="progress">Question 1</span>
+      <span id="score">Score: 0</span>
+    </div>
+    <h2 id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <p id="feedback"></p>
+    <button id="next" onclick="nextQuestion()" style="display:none">
+      Next Question →
+    </button>
+  </div>
 
-<section class="panel hidden" id="result">
-<h2>🏆 Quiz Completed!</h2>
-<h1 id="score"></h1>
-<p id="message"></p>
-<button onclick="restart()">Play Again</button>
-</section>
-</main>
-
-<footer>COSMOS • Built by Ansh Kumar</footer>
+  <div id="result">
+    <h2>Quiz Completed! 🎉</h2>
+    <h1 id="finalScore"></h1>
+    <p id="message"></p>
+    <button onclick="restartQuiz()">Play Again</button>
+  </div>
+</div>
 
 <script>
-const questions=[
-{q:"Which planet is closest to the Sun?",o:["Venus","Mercury","Earth","Mars"],a:1,d:"easy"},
-{q:"Which planet is known as the Red Planet?",o:["Jupiter","Mars","Neptune","Venus"],a:1,d:"easy"},
-{q:"What is the largest planet?",o:["Saturn","Earth","Jupiter","Uranus"],a:2,d:"easy"},
-{q:"What is Earth's natural satellite?",o:["Sun","Europa","Moon","Titan"],a:2,d:"easy"},
-{q:"Which star is closest to Earth?",o:["Sirius","Polaris","Sun","Vega"],a:2,d:"easy"},
-{q:"Which planet has famous rings?",o:["Mars","Saturn","Mercury","Earth"],a:1,d:"easy"},
-{q:"What galaxy contains our Solar System?",o:["Andromeda","Milky Way","Whirlpool","Sombrero"],a:1,d:"medium"},
-{q:"Which planet rotates on its side?",o:["Uranus","Mars","Earth","Venus"],a:0,d:"medium"},
-{q:"What is the name of NASA's famous space telescope launched in 2021?",o:["Hubble","Kepler","James Webb","Chandra"],a:2,d:"medium"},
-{q:"Which mission first landed humans on the Moon?",o:["Apollo 11","Voyager 1","Artemis I","Gemini 4"],a:0,d:"medium"},
-{q:"What is the hottest planet?",o:["Mercury","Venus","Mars","Jupiter"],a:1,d:"medium"},
-{q:"Which planet is farthest from the Sun?",o:["Saturn","Uranus","Neptune","Jupiter"],a:2,d:"medium"},
-{q:"What is a light-year?",o:["A time period","A distance","A star","A planet"],a:1,d:"medium"},
-{q:"Which Indian mission achieved a soft landing near the Moon's south polar region?",o:["Mangalyaan","Chandrayaan-2","Chandrayaan-3","Aditya-L1"],a:2,d:"hard"},
-{q:"What is the boundary around a black hole beyond which light cannot escape?",o:["Solar boundary","Event horizon","Asteroid belt","Photosphere"],a:1,d:"hard"},
-{q:"Which planet has the shortest year?",o:["Mercury","Earth","Mars","Neptune"],a:0,d:"hard"},
-{q:"What type of galaxy is the Milky Way?",o:["Elliptical","Spiral","Irregular","Ring"],a:1,d:"hard"},
-{q:"Which spacecraft was the first to enter interstellar space?",o:["Voyager 1","Apollo 11","Cassini","Pioneer 10"],a:0,d:"hard"},
-{q:"What is the Sun primarily made of?",o:["Oxygen and carbon","Iron and nickel","Hydrogen and helium","Nitrogen and oxygen"],a:2,d:"hard"},
-{q:"What is the name of the largest volcano known in the Solar System?",o:["Mauna Loa","Olympus Mons","Mount Everest","Elysium Mons"],a:1,d:"hard"}
-];
+const questions = {
+Easy: [
+["Which planet is known as the Red Planet?",["Earth","Mars","Venus","Jupiter"],1],
+["Which star is closest to Earth?",["Sirius","Polaris","The Sun","Vega"],2],
+["What is Earth's natural satellite?",["Mars","The Moon","Titan","Europa"],1],
+["Which planet is famous for its rings?",["Saturn","Mercury","Earth","Mars"],0],
+["What do astronauts travel in to reach space?",["Submarine","Spacecraft","Train","Ship"],1]
+],
+Medium: [
+["Which is the largest planet in our Solar System?",["Earth","Saturn","Jupiter","Neptune"],2],
+["Which galaxy contains our Solar System?",["Andromeda","Milky Way","Whirlpool","Sombrero"],1],
+["What is the name of NASA's famous space telescope launched in 2021?",["Hubble","Kepler","James Webb","Spitzer"],2],
+["Which planet is closest to the Sun?",["Venus","Mercury","Earth","Mars"],1],
+["What is a light-year a measurement of?",["Time","Brightness","Distance","Temperature"],2],
+["Which planet has the Great Red Spot?",["Jupiter","Mars","Neptune","Venus"],0],
+["What is the force that keeps planets in orbit?",["Magnetism","Gravity","Friction","Electricity"],1],
+["Which was the first artificial satellite?",["Apollo 11","Sputnik 1","Voyager 1","Hubble"],1]
+],
+Hard: [
+["Which planet rotates on its side?",["Mars","Uranus","Mercury","Venus"],1],
+["What is the boundary around a black hole called?",["Event horizon","Solar boundary","Orbit line","Core wall"],0],
+["Which spacecraft has travelled into interstellar space?",["Voyager 1","Apollo 11","Hubble","Cassini"],0],
+["What is the most abundant element in the Sun?",["Oxygen","Carbon","Hydrogen","Iron"],2],
+["Which planet has the shortest year?",["Earth","Mercury","Neptune","Saturn"],1],
+["What type of galaxy is the Milky Way?",["Elliptical","Irregular","Spiral","Ring"],2],
+["What is the name of India's first lunar mission?",["Mangalyaan","Chandrayaan-1","Aditya-L1","Gaganyaan"],1]
+]
+};
 
-let selected=[],index=0,score=0,answered=false;
+let selected=[], index=0, points=0, locked=false;
 
-function startQuiz(level){
- const pool=questions.filter(q=>q.d===level);
- selected=[...pool].sort(()=>Math.random()-.5);
- index=0;score=0;
- document.getElementById("start").classList.add("hidden");
- document.getElementById("result").classList.add("hidden");
- document.getElementById("game").classList.remove("hidden");
- showQuestion();
+function startQuiz(){
+  const level=document.getElementById("difficulty").value;
+  selected=questions[level];
+  index=0;
+  points=0;
+  document.getElementById("setup").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  showQuestion();
 }
 
 function showQuestion(){
- answered=false;
- const q=selected[index];
- document.getElementById("progress").textContent=
- "Question "+(index+1)+" of "+selected.length+" • Score: "+score;
- document.getElementById("question").textContent=q.q;
- document.getElementById("feedback").textContent="";
- document.getElementById("next").classList.add("hidden");
- const options=document.getElementById("options");
- options.replaceChildren();
+  locked=false;
+  const q=selected[index];
+  document.getElementById("progress").textContent=
+    `Question ${index+1} of ${selected.length}`;
+  document.getElementById("score").textContent="Score: "+points;
+  document.getElementById("question").textContent=q[0];
+  document.getElementById("feedback").textContent="";
+  document.getElementById("next").style.display="none";
 
- q.o.forEach((option,i)=>{
-  const button=document.createElement("button");
-  button.className="option";
-  button.textContent=option;
-  button.addEventListener("click",()=>chooseAnswer(i,button));
-  options.append(button);
- });
+  const area=document.getElementById("answers");
+  area.innerHTML="";
+
+  q[1].forEach((answer,i)=>{
+    const button=document.createElement("button");
+    button.className="answer";
+    button.textContent=answer;
+    button.onclick=()=>checkAnswer(i,button);
+    area.appendChild(button);
+  });
 }
 
-function chooseAnswer(choice,button){
- if(answered)return;
- answered=true;
- const q=selected[index];
- const buttons=document.querySelectorAll(".option");
- buttons.forEach((b,i)=>{
-  b.disabled=true;
-  if(i===q.a)b.classList.add("correct");
- });
- if(choice===q.a){
-  score++;
-  document.getElementById("feedback").textContent="✓ Correct! Excellent work.";
- }else{
-  button.classList.add("wrong");
-  document.getElementById("feedback").textContent=
-   "Not quite! Correct answer: "+q.o[q.a];
- }
- document.getElementById("next").classList.remove("hidden");
+function checkAnswer(choice,button){
+  if(locked)return;
+  locked=true;
+  const correct=selected[index][2];
+  const buttons=document.querySelectorAll(".answer");
+
+  buttons.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correct)b.classList.add("correct");
+  });
+
+  if(choice===correct){
+    points++;
+    document.getElementById("feedback").textContent="✅ Correct answer!";
+    document.getElementById("feedback").style.color="#63e6a1";
+  }else{
+    button.classList.add("wrong");
+    document.getElementById("feedback").textContent=
+      "Not quite! The correct answer is "+selected[index][1][correct]+".";
+    document.getElementById("feedback").style.color="#ff9b9b";
+  }
+
+  document.getElementById("score").textContent="Score: "+points;
+  document.getElementById("next").style.display="inline-block";
 }
 
 function nextQuestion(){
- index++;
- if(index<selected.length){
-  showQuestion();
- }else{
-  finishQuiz();
- }
+  index++;
+  if(index<selected.length){
+    showQuestion();
+  }else{
+    finishQuiz();
+  }
 }
 
 function finishQuiz(){
- document.getElementById("game").classList.add("hidden");
- document.getElementById("result").classList.remove("hidden");
- document.getElementById("score").textContent=
- score+" / "+selected.length;
- document.getElementById("message").textContent=
- score===selected.length?"Perfect score! You're a Space Master!":
- score>=selected.length*.7?"Amazing work, Explorer!":
- score>=selected.length*.4?"Good effort! Keep discovering!":
- "Keep learning. The universe is full of surprises!";
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+  document.getElementById("finalScore").textContent=
+    points+" / "+selected.length;
+  document.getElementById("message").textContent=
+    points===selected.length?"Perfect score! Amazing space knowledge!":
+    points>=selected.length/2?"Great work! Keep exploring the universe!":
+    "Good try! Keep learning and try again!";
 }
 
-function restart(){
- document.getElementById("result").classList.add("hidden");
- document.getElementById("start").classList.remove("hidden");
+function restartQuiz(){
+  document.getElementById("result").style.display="none";
+  document.getElementById("setup").style.display="block";
 }
 </script>
 </body>
