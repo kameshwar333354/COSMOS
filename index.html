@@ -1811,6 +1811,300 @@ renderQuestion();
 })();
 </script>
 <!-- END COSMOS AI -->
+  
+
+<!-- COSMOS LANDSCAPE EXPLORER -->
+<style>
+#cosmosHubButton {
+  position:fixed; right:18px; bottom:20px; z-index:9998;
+  border:0; border-radius:30px; padding:14px 20px;
+  color:white; background:linear-gradient(120deg,#5535d5,#087edb);
+  font-weight:bold; font-size:15px; cursor:pointer;
+  box-shadow:0 5px 25px #0008;
+}
+#cosmosHub {
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:#070b1c; color:#eef2ff;
+  font-family:Arial,sans-serif;
+}
+#cosmosHub.open {display:flex; flex-direction:column;}
+#cosmosHub * {box-sizing:border-box;}
+.cosmos-top {
+  height:65px; flex-shrink:0; display:flex; align-items:center;
+  justify-content:space-between; padding:0 22px;
+  background:#101832; border-bottom:1px solid #28365e;
+}
+.cosmos-top h2 {margin:0;font-size:20px;}
+.cosmos-close {
+  border:0; background:#29375b; color:white; border-radius:10px;
+  padding:10px 15px; cursor:pointer; font-size:17px;
+}
+.cosmos-layout {
+  display:grid; grid-template-columns:280px 1fr;
+  min-height:0; flex:1;
+}
+.cosmos-sidebar {
+  overflow-y:auto; padding:18px;
+  background:#0d142a; border-right:1px solid #28365e;
+}
+.cosmos-search {
+  width:100%; padding:12px; border-radius:10px;
+  border:1px solid #35466e; background:#172342;
+  color:white; outline:none; margin-bottom:15px;
+}
+.cosmos-category {
+  width:100%; display:flex; justify-content:space-between;
+  text-align:left; padding:13px; margin:5px 0;
+  border:1px solid #26365c; border-radius:10px;
+  background:#131f3c; color:#e9edff; cursor:pointer;
+  font-size:14px;
+}
+.cosmos-category.active {
+  background:#293c75; border-color:#718eff;
+}
+.cosmos-main {overflow-y:auto; padding:28px;}
+.cosmos-welcome {
+  padding:24px; border-radius:17px;
+  background:linear-gradient(120deg,#172b59,#29205c);
+  margin-bottom:22px;
+}
+.cosmos-welcome h1 {margin:0 0 8px;font-size:27px;}
+.cosmos-welcome p {margin:0;color:#c6d3ff;line-height:1.6;}
+.cosmos-topic-title {font-size:23px;margin:20px 0 8px;}
+.cosmos-topic-description {color:#b8c5e8;line-height:1.6;}
+.cosmos-subtopics {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:13px; margin-top:20px;
+}
+.cosmos-subtopic {
+  display:block; text-decoration:none; color:white;
+  background:#121e3b; border:1px solid #2b3d68;
+  border-radius:13px; padding:17px;
+  transition:.2s;
+}
+.cosmos-subtopic:hover {
+  transform:translateY(-3px); background:#203363;
+  border-color:#8198ff;
+}
+.cosmos-subtopic strong {display:block;margin-bottom:7px;}
+.cosmos-subtopic small {color:#b8c5e8;line-height:1.4;}
+.cosmos-home-link {color:#a9c5ff;text-decoration:none;}
+.cosmos-empty {color:#bac7e8;padding:20px;}
+@media(max-width:650px) {
+  .cosmos-layout {grid-template-columns:115px 1fr;}
+  .cosmos-sidebar {padding:8px;}
+  .cosmos-category {font-size:11px;padding:10px 7px;}
+  .cosmos-main {padding:13px;}
+  .cosmos-welcome {padding:15px;}
+  .cosmos-welcome h1 {font-size:20px;}
+  .cosmos-subtopics {grid-template-columns:1fr;}
+  .cosmos-top {padding:0 12px;}
+}
+</style>
+
+<button id="cosmosHubButton" onclick="cosmosOpenHub()">
+  🌌 COSMOS Explorer
+</button>
+
+<div id="cosmosHub">
+  <header class="cosmos-top">
+    <h2>🌌 COSMOS SPACE HUB</h2>
+    <button class="cosmos-close" onclick="cosmosCloseHub()">✕ Close</button>
+  </header>
+
+  <div class="cosmos-layout">
+    <aside class="cosmos-sidebar">
+      <input class="cosmos-search" id="cosmosSearch"
+        placeholder="🔍 Search topics..." oninput="cosmosSearchTopics()">
+      <div id="cosmosCategoryList"></div>
+      <p><a class="cosmos-home-link" href="../index.html">⌂ Home</a></p>
+    </aside>
+
+    <main class="cosmos-main" id="cosmosMain">
+      <div class="cosmos-welcome">
+        <h1>Explore the Universe 🚀</h1>
+        <p>Choose a category from the left. Its topics and subtopics will appear here. Select any topic to open its page.</p>
+      </div>
+      <p class="cosmos-topic-description">
+        Welcome to your interactive COSMOS learning centre.
+      </p>
+    </main>
+  </div>
+</div>
+
+<script>
+const cosmosTopics = [
+{
+ name:"🌍 Solar System",
+ description:"Explore our Sun, planets and other objects in our solar neighbourhood.",
+ items:[
+  ["3D Solar System","Explore the Sun and eight planets in 3D.","solar-system.html"],
+  ["Planet Explorer","Discover facts about all eight planets.","planet-explorer.html"],
+  ["Moon Explorer","Learn about Earth's Moon and lunar exploration.","moon-explorer.html"],
+  ["Mars Explorer","Explore the Red Planet.","mars-explorer.html"],
+  ["Comets and Meteors","Learn about small objects in space.","meteor-explorer.html"],
+  ["Eclipses","Discover solar and lunar eclipses.","eclipse-explorer.html"]
+ ]
+},
+{
+ name:"🌌 Galaxies & Universe",
+ description:"Discover the enormous structures and mysteries of the universe.",
+ items:[
+  ["Galaxy Explorer","Explore different types of galaxies.","galaxy-explorer.html"],
+  ["Black Hole Explorer","Learn about black holes.","black-hole-explorer.html"],
+  ["Nebula Explorer","Discover clouds of gas and dust.","nebula-explorer.html"],
+  ["Exoplanet Explorer","Discover planets beyond our solar system.","exoplanet-explorer.html"],
+  ["Space Facts","Explore interesting astronomy facts.","space-facts.html"]
+ ]
+},
+{
+ name:"⭐ Stars & Sky",
+ description:"Learn about stars, constellations and observing the night sky.",
+ items:[
+  ["Constellation Explorer","Discover patterns in the night sky.","constellation-explorer.html"],
+  ["Telescope Explorer","Learn about space telescopes.","telescope-explorer.html"],
+  ["Space Gallery","Explore astronomy images.","space-gallery.html"],
+  ["Astronomy Events","Find information about observing events.","space-guide.html"]
+ ]
+},
+{
+ name:"🚀 Missions & Spacecraft",
+ description:"Follow humanity's journey into space.",
+ items:[
+  ["NASA Explorer","Explore NASA's astronomy picture collection.","nasa-explorer.html"],
+  ["Space Missions","Discover famous space missions.","missions.html"],
+  ["Mission Tracker","Explore mission information.","mission-tracker.html"],
+  ["Rocket Explorer","Learn about rockets and launch vehicles.","rocket-explorer.html"],
+  ["Space Station","Discover space stations and life in orbit.","space-station.html"],
+  ["Space Timeline","Explore important space milestones.","space-timeline.html"]
+ ]
+},
+{
+ name:"🧑‍🚀 Learning & Training",
+ description:"Build your astronomy knowledge step by step.",
+ items:[
+  ["Space Guide","Find answers to space questions.","space-guide.html"],
+  ["Learning Centre","Explore educational topics.","learning-center.html"],
+  ["Astronaut Academy","Learn about astronaut training.","astronaut-academy.html"],
+  ["Space Museum","Explore a digital space museum.","space-museum.html"],
+  ["Space Challenges","Test your space knowledge.","space-challenges.html"],
+  ["Space Quiz","Take an astronomy quiz.","quiz.html"]
+ ]
+},
+{
+ name:"🔬 Science & Experiments",
+ description:"Explore scientific ideas and space phenomena.",
+ items:[
+  ["Space Science Lab","Explore space science topics.","space-science-lab.html"],
+  ["Space Weather","Learn about solar activity and auroras.","space-weather.html"],
+  ["Astronomy News","Explore space news and discoveries.","space-news.html"]
+ ]
+},
+{
+ name:"🛰️ COSMOS Tools",
+ description:"Your collection of interactive COSMOS features.",
+ items:[
+  ["COSMOS Dashboard","Open your feature dashboard.","cosmos-dashboard.html"],
+  ["Future Features","Explore the COSMOS roadmap.","cosmos-future-features.html"]
+ ]
+}
+];
+
+let cosmosSelected = 0;
+
+function cosmosOpenHub() {
+ document.getElementById("cosmosHub").classList.add("open");
+ document.body.style.overflow="hidden";
+ cosmosRenderCategories();
+ cosmosSelectCategory(0);
+}
+function cosmosCloseHub() {
+ document.getElementById("cosmosHub").classList.remove("open");
+ document.body.style.overflow="";
+}
+function cosmosRenderCategories(filter="") {
+ const list=document.getElementById("cosmosCategoryList");
+ list.innerHTML="";
+ cosmosTopics.forEach((topic,index)=>{
+  const matching=topic.items.filter(item=>
+   (topic.name+" "+item.join(" ")).toLowerCase().includes(filter.toLowerCase())
+  );
+  if(filter && matching.length===0) return;
+  const button=document.createElement("button");
+  button.className="cosmos-category"+(index===cosmosSelected?" active":"");
+  button.innerHTML="<span>"+topic.name+"</span><span>"+(index===cosmosSelected?"▾":"›")+"</span>";
+  button.onclick=()=>cosmosSelectCategory(index);
+  list.appendChild(button);
+ });
+}
+function cosmosSelectCategory(index) {
+ cosmosSelected=index;
+ cosmosRenderCategories(document.getElementById("cosmosSearch").value);
+ const topic=cosmosTopics[index];
+ const main=document.getElementById("cosmosMain");
+ main.innerHTML="";
+ const heading=document.createElement("div");
+ heading.className="cosmos-welcome";
+ heading.innerHTML="<h1>"+topic.name+"</h1><p>"+topic.description+"</p>";
+ main.appendChild(heading);
+
+ const title=document.createElement("h2");
+ title.className="cosmos-topic-title";
+ title.textContent="Explore subtopics";
+ main.appendChild(title);
+
+ const grid=document.createElement("div");
+ grid.className="cosmos-subtopics";
+ topic.items.forEach(item=>{
+  const link=document.createElement("a");
+  link.className="cosmos-subtopic";
+  link.href=item[2];
+  link.innerHTML="<strong>"+item[0]+" →</strong><small>"+item[1]+"</small>";
+  grid.appendChild(link);
+ });
+ main.appendChild(grid);
+ main.scrollTop=0;
+}
+function cosmosSearchTopics() {
+ const value=document.getElementById("cosmosSearch").value.trim().toLowerCase();
+ if(!value) {
+  cosmosRenderCategories();
+  cosmosSelectCategory(cosmosSelected);
+  return;
+ }
+ cosmosRenderCategories(value);
+ const main=document.getElementById("cosmosMain");
+ main.innerHTML="";
+ const heading=document.createElement("div");
+ heading.className="cosmos-welcome";
+ heading.innerHTML="<h1>🔍 Search Results</h1><p>Matching COSMOS topics</p>";
+ main.appendChild(heading);
+ const grid=document.createElement("div");
+ grid.className="cosmos-subtopics";
+ cosmosTopics.forEach(topic=>{
+  topic.items.forEach(item=>{
+   if((topic.name+" "+item.join(" ")).toLowerCase().includes(value)) {
+    const link=document.createElement("a");
+    link.className="cosmos-subtopic";
+    link.href=item[2];
+    link.innerHTML="<strong>"+item[0]+" →</strong><small>"+topic.name+"<br>"+item[1]+"</small>";
+    grid.appendChild(link);
+   }
+  });
+ });
+ if(!grid.children.length) {
+  const empty=document.createElement("p");
+  empty.className="cosmos-empty";
+  empty.textContent="No matching topics found. Try another search.";
+  main.appendChild(empty);
+ }
+ main.appendChild(grid);
+}
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape") cosmosCloseHub();
+});
+</script>
+<!-- END COSMOS LANDSCAPE EXPLORER -->
 
 
 </body>
