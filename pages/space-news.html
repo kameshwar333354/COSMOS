@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Space News</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(circle at top,#25265c,#080b1d 65%);
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{text-align:center;padding:35px 18px}
+a{color:#b9a7ff;text-decoration:none}
+h1{font-size:clamp(38px,7vw,65px)}
+header p{color:#c5c8e9}
+.container{max-width:1050px;margin:auto;padding:20px}
+.panel,.news-card{
+ background:#ffffff0b;
+ border:1px solid #ffffff25;
+ border-radius:18px;
+ padding:22px;
+ margin-bottom:20px;
+}
+.news-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+ gap:18px;
+}
+.news-card img{
+ width:100%;
+ border-radius:12px;
+ margin-bottom:12px;
+}
+.news-card p{color:#c8c9df;line-height:1.6}
+button{
+ background:#7657e8;color:white;border:0;
+ padding:12px 18px;border-radius:10px;
+ cursor:pointer;font-weight:bold;
+}
+button:hover{background:#927aff}
+.status{color:#c7b9ff}
+footer{text-align:center;padding:35px;color:#999}
+</style>
+</head>
+<body>
+
+<header>
+<a href="../index.html">← Back to COSMOS Home</a>
+<h1>SPACE NEWS CENTER</h1>
+<p>Discover astronomy pictures and explore the latest space science.</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+<h2>🌌 Astronomy Picture of the Day</h2>
+<p>Explore NASA's astronomy picture collection.</p>
+<button onclick="loadNews()">Load Space Discoveries</button>
+<p class="status" id="status" aria-live="polite">Ready to explore.</p>
+</section>
+
+<section class="news-grid" id="news"></section>
+
+<section class="panel">
+<h2>🔭 More Space Discoveries</h2>
+<p>Explore official astronomy and space science updates.</p>
+<p><a href="https://science.nasa.gov/" target="_blank" rel="noopener">NASA Science ↗</a></p>
+<p><a href="https://www.esa.int/" target="_blank" rel="noopener">European Space Agency ↗</a></p>
+<p><a href="https://www.isro.gov.in/" target="_blank" rel="noopener">ISRO ↗</a></p>
+</section>
+
+</main>
+
+<footer>COSMOS • Built by Ansh Kumar</footer>
+
+<script>
+const news=document.getElementById("news");
+const status=document.getElementById("status");
+
+async function loadNews(){
+ status.textContent="Loading astronomy discoveries...";
+ news.replaceChildren();
+
+ try{
+  const response=await fetch(
+   "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=6"
+  );
+
+  if(!response.ok) throw new Error("Feed unavailable");
+
+  const data=await response.json();
+
+  if(!Array.isArray(data)||data.length===0)
+   throw new Error("No stories found");
+
+  data.forEach(item=>{
+   const card=document.createElement("article");
+   card.className="news-card";
+
+   const title=document.createElement("h2");
+   title.textContent=item.title?.rendered || "Space Discovery";
+
+   const description=document.createElement("p");
+   description.textContent=item.excerpt?.rendered
+    ?.replace(/<[^>]*>/g," ") || "Explore this astronomy feature.";
+
+   card.append(title);
+
+   const imageUrl=item.featured_image_url ||
+    item.image_url ||
+    "";
+
+   if(imageUrl){
+    const img=document.createElement("img");
+    img.src=imageUrl;
+    img.alt=title.textContent;
+    img.loading="lazy";
+    card.append(img);
+   }
+
+   card.append(description);
+
+   const link=document.createElement("a");
+   link.href=item.link;
+   link.target="_blank";
+   link.rel="noopener";
+   link.textContent="Read more ↗";
+   card.append(link);
+
+   news.append(card);
+  });
+
+  status.textContent="Discoveries loaded successfully!";
+ }catch(error){
+  status.textContent=
+   "The NASA feed is unavailable right now. Try again later.";
+ }
+}
+</script>
+
+</body>
+</html>
