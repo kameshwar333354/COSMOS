@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | AI Space Guide</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ color:white;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#28245f,#080b1d 70%);
+}
+header{text-align:center;padding:30px 15px}
+a{color:#c5b4ff;text-decoration:none}
+h1{font-size:clamp(35px,7vw,58px)}
+header p{color:#c5c8e8;line-height:1.6}
+.container{max-width:850px;margin:auto;padding:18px}
+.panel{
+ background:#ffffff0c;
+ border:1px solid #ffffff25;
+ border-radius:20px;
+ padding:22px;
+ margin-bottom:20px;
+}
+.chat{
+ height:390px;
+ overflow-y:auto;
+ padding:12px;
+ background:#070a1b;
+ border-radius:14px;
+}
+.message{
+ padding:13px 16px;
+ margin:12px 0;
+ border-radius:14px;
+ max-width:90%;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.bot{
+ background:#24224c;
+ border:1px solid #ffffff15;
+}
+.user{
+ background:#5541a0;
+ margin-left:auto;
+}
+.input-row{
+ display:flex;
+ gap:10px;
+ margin-top:15px;
+}
+input{
+ flex:1;
+ min-width:0;
+ padding:14px;
+ border-radius:10px;
+ border:1px solid #ffffff30;
+ background:#10132b;
+ color:white;
+ font-size:15px;
+}
+button{
+ padding:12px 17px;
+ border:0;
+ border-radius:10px;
+ color:white;
+ background:#7657e8;
+ cursor:pointer;
+}
+button:hover{background:#927aff}
+.suggestions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-top:15px;
+}
+.suggestions button{
+ background:#24224c;
+ border:1px solid #ffffff25;
+ font-size:13px;
+}
+.note{color:#aeb3d0;font-size:13px;line-height:1.5}
+footer{text-align:center;padding:30px;color:#999}
+@media(max-width:500px){
+ .input-row{flex-direction:column}
+ .input-row button{width:100%}
+ .chat{height:350px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<a href="../index.html">← Back to COSMOS Home</a>
+<h1>🤖 AI SPACE GUIDE</h1>
+<p>Your interactive guide to the wonders of the universe.</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+<h2>🌌 Meet COSMOS Guide</h2>
+<p class="note">
+Ask a question about space. This educational assistant uses
+a built-in knowledge collection and does not require an API key.
+</p>
+
+<div class="chat" id="chat" aria-live="polite">
+<div class="message bot">
+Hello, Explorer! 👋
+
+Welcome to COSMOS Space Guide.
+
+Ask me about planets, stars, galaxies, black holes or space missions!
+</div>
+</div>
+
+<div class="input-row">
+<input id="question" type="text"
+placeholder="Ask something about space..."
+maxlength="250"
+aria-label="Your space question">
+<button id="send">Ask 🚀</button>
+</div>
+
+<div class="suggestions">
+<button data-question="Tell me about the Sun">☀️ Sun</button>
+<button data-question="What are black holes?">🕳️ Black holes</button>
+<button data-question="Tell me about Mars">🔴 Mars</button>
+<button data-question="What is a galaxy?">🌌 Galaxies</button>
+<button data-question="Tell me about NASA">🚀 NASA</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>✨ What can I explain?</h2>
+<p>🪐 Planets and moons</p>
+<p>☀️ Stars and the Sun</p>
+<p>🌌 Galaxies and nebulae</p>
+<p>🕳️ Black holes</p>
+<p>🚀 Space exploration and missions</p>
+<p>🌍 Earth and the Moon</p>
+</section>
+
+</main>
+
+<footer>COSMOS • Built by Ansh Kumar</footer>
+
+<script>
+const knowledge = [
+{
+keys:["sun","solar star"],
+answer:"The Sun is the star at the centre of our Solar System. It is made mostly of hydrogen and helium. Its energy supports life on Earth and its gravity keeps planets in orbit."
+},
+{
+keys:["mercury"],
+answer:"Mercury is the smallest planet and the closest planet to the Sun. It has a heavily cratered surface and almost no substantial atmosphere."
+},
+{
+keys:["venus"],
+answer:"Venus is the hottest planet in our Solar System. Its thick atmosphere traps heat through an intense greenhouse effect."
+},
+{
+keys:["earth","our planet"],
+answer:"Earth is our home planet. It has liquid water on its surface and is the only world currently known to support life."
+},
+{
+keys:["mars","red planet"],
+answer:"Mars is called the Red Planet because of iron-rich dust on its surface. It has enormous volcanoes, ancient valleys and two small moons."
+},
+{
+keys:["jupiter"],
+answer:"Jupiter is the largest planet in our Solar System. It is a gas giant famous for its Great Red Spot, a gigantic storm."
+},
+{
+keys:["saturn"],
+answer:"Saturn is a gas giant famous for its rings. These rings consist mainly of ice particles, rocky material and dust."
+},
+{
+keys:["uranus"],
+answer:"Uranus is an ice giant. One of its most unusual features is that it rotates almost on its side."
+},
+{
+keys:["neptune"],
+answer:"Neptune is the eighth planet from the Sun. It is an ice giant known for powerful winds and its deep blue appearance."
+},
+{
+keys:["black hole","black holes"],
+answer:"A black hole is a region of space where gravity is so strong that nothing, not even light, can escape from inside its event horizon. Scientists study them using their effects on surrounding matter and light."
+},
+{
+keys:["galaxy","galaxies"],
+answer:"A galaxy is a huge collection of stars, gas, dust and dark matter held together by gravity. Our Solar System belongs to the Milky Way galaxy."
+},
+{
+keys:["milky way"],
+answer:"The Milky Way is the galaxy that contains our Solar System. It is a barred spiral galaxy with hundreds of billions of stars."
+},
+{
+keys:["moon"],
+answer:"The Moon is Earth's natural satellite. Its gravity influences ocean tides, and its surface contains craters, mountains and plains."
+},
+{
+keys:["star","stars"],
+answer:"Stars are enormous balls of hot gas, mainly hydrogen and helium. They produce energy through nuclear fusion in their cores."
+},
+{
+keys:["nebula","nebulae"],
+answer:"A nebula is a large cloud of gas and dust in space. Some nebulae are places where new stars form, while others are created by dying stars."
+},
+{
+keys:["universe"],
+answer:"The universe includes all space, time, matter and energy. Scientists estimate that it is about 13.8 billion years old."
+},
+{
+keys:["nasa"],
+answer:"NASA is the United States space agency. It conducts space science, Earth observation, robotic exploration and human spaceflight missions."
+},
+{
+keys:["isro","chandrayaan"],
+answer:"ISRO is India's national space agency. Its Chandrayaan missions explore the Moon, and Chandrayaan-3 achieved a successful lunar soft landing in 2023."
+},
+{
+keys:["apollo 11","moon landing"],
+answer:"Apollo 11 was NASA's 1969 mission that achieved the first human landing on the Moon. Neil Armstrong and Buzz Aldrin walked on the lunar surface."
+},
+{
+keys:["james webb","webb telescope"],
+answer:"The James Webb Space Telescope is a powerful space observatory that studies the universe mainly in infrared light. It helps scientists investigate early galaxies, stars and exoplanets."
+},
+{
+keys:["light year","light-year"],
+answer:"A light-year is a unit of distance, not time. It is the distance light travels in one year, approximately 9.46 trillion kilometres."
+},
+{
+keys:["exoplanet","exoplanets"],
+answer:"An exoplanet is a planet that orbits a star outside our Solar System. Thousands have been confirmed by astronomers."
+},
+{
+keys:["astronaut","astronauts"],
+answer:"An astronaut is a person trained to travel and work in space. Astronauts conduct experiments, operate spacecraft and maintain space stations."
+}
+];
+
+const chat=document.getElementById("chat");
+const input=document.getElementById("question");
+
+function addMessage(text,type){
+ const message=document.createElement("div");
+ message.className="message "+type;
+ message.textContent=text;
+ chat.appendChild(message);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function getAnswer(question){
+ const q=question.toLowerCase();
+
+ if(["hello","hi","hey"].includes(q.trim())){
+  return "Hello, Explorer! Ask me anything about planets, stars, galaxies or space missions. 🚀";
+ }
+
+ if(q.includes("how are you")){
+  return "I'm ready to explore the universe with you! What would you like to learn?";
+ }
+
+ for(const item of knowledge){
+  if(item.keys.some(key=>q.includes(key))){
+   return item.answer;
+  }
+ }
+
+ return "That's an interesting space question! I don't have a detailed answer for that topic in my current knowledge collection. Try asking about planets, the Sun, black holes, galaxies, NASA, ISRO or space missions.";
+}
+
+function askQuestion(value){
+ const question=value.trim();
+
+ if(!question)return;
+
+ addMessage(question,"user");
+ input.value="";
+
+ const answer=getAnswer(question);
+
+ setTimeout(()=>{
+  addMessage(answer,"bot");
+ },250);
+}
+
+document.getElementById("send").addEventListener("click",()=>{
+ askQuestion(input.value);
+});
+
+input.addEventListener("keydown",event=>{
+ if(event.key==="Enter"){
+  askQuestion(input.value);
+ }
+});
+
+document.querySelectorAll("[data-question]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  askQuestion(button.dataset.question);
+ });
+});
+</script>
+
+</body>
+</html>
