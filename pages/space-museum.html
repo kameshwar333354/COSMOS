@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Space Museum</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b19;color:white;
+ font-family:Arial,sans-serif
+}
+header{text-align:center;padding:35px 15px;
+ background:linear-gradient(130deg,#142e55,#071020)}
+h1{color:#7bdcff;font-size:36px}
+header p{color:#c3d8ed}
+a{color:#8cddff}
+.container{max-width:1100px;margin:auto;padding:25px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:18px
+}
+.card{
+ background:#12213a;border:1px solid #345276;
+ border-radius:15px;padding:22px;
+ transition:.2s
+}
+.card:hover{transform:translateY(-5px);background:#1b3151}
+.emoji{font-size:48px}
+h2{color:#83dfff}
+button{
+ padding:11px 16px;border:0;border-radius:8px;
+ background:#54c8f2;color:#061522;
+ font-weight:bold;cursor:pointer
+}
+#details{
+ display:none;margin-top:25px;padding:22px;
+ background:#172b49;border-radius:14px;
+ line-height:1.7
+}
+footer{text-align:center;padding:25px;color:#9eb6ce}
+</style>
+</head>
+<body>
+<header>
+<h1>🏛️ COSMOS SPACE MUSEUM</h1>
+<p>Discover the amazing objects and discoveries of space.</p>
+<a href="../index.html">← Back to Home</a>
+</header>
+
+<main class="container">
+<h2>Explore the Museum</h2>
+<div class="grid" id="museum"></div>
+<section id="details" aria-live="polite"></section>
+</main>
+
+<footer>Built by Ansh Kumar | COSMOS 🌌</footer>
+
+<script>
+const objects=[
+{
+icon:"☀️",name:"The Sun",
+info:"The Sun is the star at the centre of our Solar System. Its energy makes life on Earth possible and influences the planets around it."
+},
+{
+icon:"🌍",name:"Planet Earth",
+info:"Earth is our home planet. It has liquid water on its surface and an atmosphere that supports life."
+},
+{
+icon:"🌙",name:"The Moon",
+info:"The Moon is Earth's natural satellite. Its gravity helps create ocean tides on Earth."
+},
+{
+icon:"🔴",name:"Mars",
+info:"Mars is a rocky planet with a reddish surface. Scientists study it to understand whether it may once have had conditions suitable for life."
+},
+{
+icon:"🪐",name:"Saturn",
+info:"Saturn is a gas giant with a spectacular ring system made mostly of ice and rocky particles."
+},
+{
+icon:"🌌",name:"Milky Way",
+info:"The Milky Way is the galaxy containing our Solar System. It contains billions of stars."
+},
+{
+icon:"🕳️",name:"Black Holes",
+info:"Black holes are regions where gravity is so strong that light cannot escape after crossing the event horizon."
+},
+{
+icon:"🔭",name:"James Webb Telescope",
+info:"The James Webb Space Telescope observes the universe in infrared light and helps scientists study distant galaxies and stars."
+},
+{
+icon:"🚀",name:"Apollo 11",
+info:"Apollo 11 was the NASA mission that first landed humans on the Moon in 1969."
+},
+{
+icon:"🛰️",name:"Voyager 1",
+info:"Voyager 1 is a NASA spacecraft launched in 1977. It has travelled beyond the heliosphere into interstellar space."
+},
+{
+icon:"🌠",name:"Meteor Showers",
+info:"Meteor showers happen when Earth passes through trails of dust and small particles left by comets or asteroids."
+},
+{
+icon:"☄️",name:"Comets",
+info:"Comets are icy objects that can develop glowing comas and tails when they approach the Sun."
+}
+];
+
+const museum=document.getElementById("museum");
+const details=document.getElementById("details");
+
+objects.forEach((item,index)=>{
+ const card=document.createElement("article");
+ card.className="card";
+
+ const icon=document.createElement("div");
+ icon.className="emoji";
+ icon.textContent=item.icon;
+
+ const title=document.createElement("h2");
+ title.textContent=item.name;
+
+ const button=document.createElement("button");
+ button.textContent="Explore";
+
+ button.onclick=()=>{
+  details.style.display="block";
+  details.innerHTML="";
+  const heading=document.createElement("h2");
+  heading.textContent=item.icon+" "+item.name;
+  const paragraph=document.createElement("p");
+  paragraph.textContent=item.info;
+  details.append(heading,paragraph);
+  details.scrollIntoView({behavior:"smooth"});
+ };
+
+ card.append(icon,title,button);
+ museum.appendChild(card);
+});
+</script>
+</body>
+</html>
