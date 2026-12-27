@@ -1074,6 +1074,744 @@ renderQuestion();
 </section>
 <!-- END COSMOS EXPLORATION HUB -->
 
+  
+<!-- COSMOS COSMIC RUNNER GAME -->
+<style>
+#cosmic-game-launch {
+  position:fixed;top:15px;right:15px;z-index:99990;
+  border:1px solid #5ee7ff;border-radius:30px;
+  background:linear-gradient(135deg,#123b75,#087eae);
+  color:white;padding:12px 17px;font-weight:bold;
+  cursor:pointer;box-shadow:0 0 18px #00bfff66;
+}
+#cosmic-game-overlay {
+  display:none;position:fixed;inset:0;z-index:99999;
+  background:#020617f5;color:white;
+  font-family:Arial,sans-serif;overflow:auto;
+  padding:18px;box-sizing:border-box;
+}
+#cosmic-game-overlay.open {display:block}
+#cosmic-game-panel {
+  max-width:850px;margin:15px auto;
+  background:linear-gradient(145deg,#101d3b,#071326);
+  border:1px solid #315b91;border-radius:20px;
+  padding:18px;box-shadow:0 0 35px #0284c755;
+}
+#cosmic-game-panel h2 {text-align:center;color:#67e8f9}
+#cosmic-game-close {
+  float:right;background:#7f1d1d;color:white;
+  border:0;border-radius:10px;padding:9px 13px;cursor:pointer;
+}
+#cosmic-game-stats {
+  display:flex;justify-content:space-around;gap:10px;
+  flex-wrap:wrap;margin:15px 0;font-weight:bold;
+}
+#cosmic-game-canvas {
+  display:block;width:100%;height:auto;
+  aspect-ratio:16/9;background:#030817;
+  border:1px solid #2563a5;border-radius:12px;
+  touch-action:none;
+}
+#cosmic-game-controls {
+  display:flex;justify-content:center;gap:10px;
+  flex-wrap:wrap;margin:15px 0;
+}
+#cosmic-game-panel button {
+  padding:11px 16px;border-radius:10px;
+  border:1px solid #38bdf8;background:#12345a;
+  color:white;font-weight:bold;cursor:pointer;
+}
+#cosmic-game-panel button:hover {background:#075985}
+#cosmic-game-message {
+  text-align:center;color:#a5f3fc;min-height:24px;
+}
+#cosmic-game-help {
+  text-align:center;color:#cbd5e1;font-size:13px;
+}
+#cosmic-game-touch {
+  display:flex;justify-content:center;gap:25px;margin:10px;
+}
+#cosmic-game-touch button {font-size:22px;min-width:75px}
+</style>
+
+<button id="cosmic-game-launch" type="button">
+  🎮 Play Cosmic Runner
+</button>
+
+<div id="cosmic-game-overlay" aria-hidden="true">
+  <div id="cosmic-game-panel">
+    <button id="cosmic-game-close" type="button">✕ Close</button>
+    <h2>🚀 COSMIC RUNNER</h2>
+    <p style="text-align:center;color:#cbd5e1">
+      Navigate the asteroid field. Collect energy. Reach new levels!
+    </p>
+
+    <div id="cosmic-game-stats">
+      <span>⭐ Score: <span id="cg-score">0</span></span>
+      <span>💎 Energy: <span id="cg-energy">0</span></span>
+      <span>❤️ Lives: <span id="cg-lives">3</span></span>
+      <span>🌌 Level: <span id="cg-level">1</span></span>
+    </div>
+
+    <canvas id="cosmic-game-canvas"
+      width="800" height="450"
+      aria-label="Space navigation game"></canvas>
+
+    <div id="cosmic-game-message">
+      Press Start Mission to begin!
+    </div>
+
+    <div id="cosmic-game-controls">
+      <button id="cg-start" type="button">▶ Start Mission</button>
+      <button id="cg-pause" type="button">Ⅱ Pause</button>
+      <button id="cg-restart" type="button">↻ Restart</button>
+    </div>
+
+    <div id="cosmic-game-touch">
+      <button id="cg-left" type="button">⬅</button>
+      <button id="cg-right" type="button">➡</button>
+    </div>
+
+    <p id="cosmic-game-help">
+      Desktop: Arrow keys or A / D to steer.<br>
+      Mobile: Hold the left or right buttons, or drag on the game screen.<br>
+      Collect blue energy crystals and avoid the asteroids.
+    </p>
+    <p style="text-align:center;color:#67e8f9">
+      Best score: <strong id="cg-best">0</strong>
+    </p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const overlay = document.getElementById("cosmic-game-overlay");
+  const canvas = document.getElementById("cosmic-game-canvas");
+  const ctx = canvas.getContext("2d");
+  const $ = id => document.getElementById(id);
+
+  const W = canvas.width, H = canvas.height;
+  let running = false, paused = false, gameOver = false;
+  let animation = 0, lastTime = 0, elapsed = 0;
+  let score = 0, energy = 0, lives = 3, level = 1;
+  let player, obstacles, crystals, stars;
+  let keys = {left:false,right:false};
+  let best = 0;
+
+  try {
+    best = Number(localStorage.getItem("cosmosRunnerBest")) || 0;
+  } catch(e) {}
+  $("cg-best").textContent = best;
+
+  function reset() {
+    score = 0; energy = 0; lives = 3; level = 1;
+    elapsed = 0; gameOver = false; paused = false;
+    player = {x:W/2,y:H-65,w:30,h:38};
+    obstacles = [];
+    crystals = [];
+    stars = Array.from({length:95}, () => ({
+      x:Math.random()*W,
+      y:Math.random()*H,
+      r:Math.random()*1.7+.4,
+      speed:Math.random()*35+15
+    }));
+    updateStats();
+    $("cosmic-game-message").textContent = "Mission ready. Good luck, pilot!";
+    draw();
+  }
+
+  function updateStats() {
+    $("cg-score").textContent = score;
+    $("cg-energy").textContent = energy;
+    $("cg-lives").textContent = lives;
+    $("cg-level").textContent = level;
+    $("cg-best").textContent = best;
+  }
+
+  function start() {
+    if (running && !paused) return;
+    if (gameOver) reset();
+    running = true;
+    paused = false;
+    lastTime = performance.now();
+    $("cosmic-game-message").textContent = "Mission in progress!";
+    cancelAnimationFrame(animation);
+    animation = requestAnimationFrame(loop);
+  }
+
+  function pause() {
+    if (!running) return;
+    paused = !paused;
+    if (paused) {
+      cancelAnimationFrame(animation);
+      $("cosmic-game-message").textContent = "Mission paused.";
+      draw();
+    } else {
+      lastTime = performance.now();
+      $("cosmic-game-message").textContent = "Mission resumed!";
+      animation = requestAnimationFrame(loop);
+    }
+  }
+
+  function endGame() {
+    running = false;
+    gameOver = true;
+    cancelAnimationFrame(animation);
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem("cosmosRunnerBest",best); } catch(e) {}
+    }
+    updateStats();
+    $("cosmic-game-message").textContent =
+      "Mission complete! Final score: " + score + ". Press Restart Mission to try again.";
+    draw();
+  }
+
+  function spawn() {
+    const size = 17 + Math.random()*19;
+    obstacles.push({
+      x:Math.random()*(W-size*2)+size,
+      y:-size,
+      r:size,
+      speed:115 + level*22 + Math.random()*65,
+      spin:Math.random()*6
+    });
+  }
+
+  function spawnCrystal() {
+    crystals.push({
+      x:30+Math.random()*(W-60),
+      y:-20,
+      r:10,
+      speed:125+level*12
+    });
+  }
+
+  function hit(a,b) {
+    const dx = a.x-b.x, dy = a.y-b.y;
+    return Math.hypot(dx,dy) < (a.r || 18)+12;
+  }
+
+  function update(dt) {
+    elapsed += dt;
+    level = Math.min(10,1+Math.floor(score/180));
+    score += Math.floor(dt*10);
+
+    const speed = 260;
+    if (keys.left) player.x -= speed*dt;
+    if (keys.right) player.x += speed*dt;
+    player.x = Math.max(22,Math.min(W-22,player.x));
+
+    stars.forEach(s => {
+      s.y += s.speed*dt;
+      if (s.y>H) {s.y=0;s.x=Math.random()*W;}
+    });
+
+    if (Math.random() < dt*(.85+level*.16)) spawn();
+    if (Math.random() < dt*.45) spawnCrystal();
+
+    obstacles.forEach(o => {
+      o.y += o.speed*dt;
+      o.spin += dt;
+      if (!o.passed && hit(player,o)) {
+        o.passed = true;
+        lives--;
+        updateStats();
+        if (lives<=0) endGame();
+      }
+    });
+
+    crystals.forEach(c => {
+      c.y += c.speed*dt;
+      if (!c.collected && Math.hypot(player.x-c.x,player.y-c.y)<28) {
+        c.collected = true;
+        energy++;
+        score += 50;
+        updateStats();
+      }
+    });
+
+    obstacles = obstacles.filter(o=>o.y<H+40);
+    crystals = crystals.filter(c=>c.y<H+30&&!c.collected);
+
+    if (Math.floor(elapsed)%1===0) updateStats();
+  }
+
+  function drawShip() {
+    ctx.save();
+    ctx.translate(player.x,player.y);
+    ctx.fillStyle="#38bdf8";
+    ctx.beginPath();
+    ctx.moveTo(0,-22);
+    ctx.lineTo(19,17);
+    ctx.lineTo(0,10);
+    ctx.lineTo(-19,17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle="#e0f2fe";
+    ctx.beginPath();
+    ctx.arc(0,-5,6,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle="#fb923c";
+    ctx.beginPath();
+    ctx.moveTo(-7,15);
+    ctx.lineTo(0,29+Math.random()*7);
+    ctx.lineTo(7,15);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,"#030817");
+    bg.addColorStop(1,"#10254a");
+    ctx.fillStyle=bg;
+    ctx.fillRect(0,0,W,H);
+
+    stars.forEach(s=>{
+      ctx.fillStyle="#c4eaff";
+      ctx.globalAlpha=.45+Math.random()*.45;
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    ctx.globalAlpha=1;
+
+    obstacles.forEach(o=>{
+      ctx.save();
+      ctx.translate(o.x,o.y);
+      ctx.rotate(o.spin);
+      ctx.fillStyle="#78869c";
+      ctx.strokeStyle="#cbd5e1";
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      for(let i=0;i<9;i++){
+        const a=i*Math.PI*2/9;
+        const r=o.r*(.78+Math.sin(i*4)*.12);
+        if(i===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+        else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+      }
+      ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.restore();
+    });
+
+    crystals.forEach(c=>{
+      ctx.save();
+      ctx.translate(c.x,c.y);
+      ctx.rotate(Math.PI/4);
+      ctx.shadowBlur=17;ctx.shadowColor="#22d3ee";
+      ctx.fillStyle="#67e8f9";
+      ctx.fillRect(-7,-7,14,14);
+      ctx.restore();
+    });
+
+    if (player) drawShip();
+
+    if (!running) {
+      ctx.fillStyle="#ffffff";
+      ctx.textAlign="center";
+      ctx.font="bold 25px Arial";
+      ctx.fillText(gameOver?"MISSION COMPLETE":"COSMIC RUNNER",W/2,H/2-5);
+      ctx.font="15px Arial";
+      ctx.fillStyle="#a5f3fc";
+      ctx.fillText(gameOver?"Try again and beat your score!":"Collect energy. Avoid asteroids.",W/2,H/2+25);
+    }
+  }
+
+  function loop(now) {
+    if (!running || paused) return;
+    const dt = Math.min((now-lastTime)/1000,.04);
+    lastTime = now;
+    update(dt);
+    draw();
+    if (running) animation=requestAnimationFrame(loop);
+  }
+
+  function openGame() {
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden","false");
+    reset();
+  }
+
+  function closeGame() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden","true");
+    running=false;
+    cancelAnimationFrame(animation);
+    keys.left=false;keys.right=false;
+  }
+
+  $("cosmic-game-launch").addEventListener("click",openGame);
+  $("cosmic-game-close").addEventListener("click",closeGame);
+  $("cg-start").addEventListener("click",start);
+  $("cg-pause").addEventListener("click",pause);
+  $("cg-restart").addEventListener("click",()=>{reset();start();});
+
+  window.addEventListener("keydown",e=>{
+    if (!overlay.classList.contains("open")) return;
+    if (["ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+    if (e.key==="ArrowLeft"||e.key.toLowerCase()==="a") keys.left=true;
+    if (e.key==="ArrowRight"||e.key.toLowerCase()==="d") keys.right=true;
+    if (e.key==="Escape") closeGame();
+  });
+
+  window.addEventListener("keyup",e=>{
+    if (e.key==="ArrowLeft"||e.key.toLowerCase()==="a") keys.left=false;
+    if (e.key==="ArrowRight"||e.key.toLowerCase()==="d") keys.right=false;
+  });
+
+  function hold(id,direction) {
+    const button=$(id);
+    button.addEventListener("pointerdown",e=>{
+      e.preventDefault();keys[direction]=true;
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+      button.addEventListener(event,()=>keys[direction]=false);
+    });
+  }
+  hold("cg-left","left");
+  hold("cg-right","right");
+
+  let dragging=false;
+  canvas.addEventListener("pointerdown",e=>{dragging=true;move(e);});
+  canvas.addEventListener("pointermove",e=>{if(dragging)move(e);});
+  window.addEventListener("pointerup",()=>dragging=false);
+
+  function move(e) {
+    const rect=canvas.getBoundingClientRect();
+    player.x=Math.max(22,Math.min(W-22,
+      (e.clientX-rect.left)/rect.width*W));
+  }
+
+  overlay.addEventListener("click",e=>{
+    if(e.target===overlay) closeGame();
+  });
+
+  reset();
+})();
+</script>
+<!-- END COSMOS COSMIC RUNNER -->
+
+
+<!-- COSMOS ADVANCED SPACE ASSISTANT -->
+<style>
+#cosmos-ai-open {
+ position:fixed;top:70px;right:15px;z-index:99980;
+ background:linear-gradient(135deg,#5425a8,#087eae);
+ color:white;border:1px solid #8be9ff;border-radius:25px;
+ padding:12px 17px;font-weight:bold;cursor:pointer;
+ box-shadow:0 0 18px #38bdf855;
+}
+#cosmos-ai {
+ display:none;position:fixed;inset:0;z-index:999999;
+ background:#030817;color:white;padding:12px;
+ box-sizing:border-box;font-family:Arial,sans-serif;
+}
+#cosmos-ai.open {display:block}
+#cosmos-ai-window {
+ max-width:850px;height:94%;margin:auto;
+ display:flex;flex-direction:column;
+ background:linear-gradient(145deg,#102448,#050d20);
+ border:1px solid #38628d;border-radius:18px;overflow:hidden;
+}
+#cosmos-ai-header {
+ padding:15px;background:#102d50;
+ border-bottom:1px solid #315b91;
+ display:flex;justify-content:space-between;align-items:center;
+}
+#cosmos-ai-header h2 {margin:0;color:#67e8f9;font-size:20px}
+#cosmos-ai-close {
+ background:#7f1d1d;color:white;border:0;
+ border-radius:8px;padding:9px 13px;cursor:pointer;
+}
+#cosmos-ai-topics {
+ display:flex;gap:7px;overflow-x:auto;padding:12px;
+ background:#08162c;
+}
+#cosmos-ai button {cursor:pointer}
+#cosmos-ai-topics button,.cosmos-ai-action {
+ flex-shrink:0;background:#173b63;color:white;
+ border:1px solid #38bdf8;border-radius:18px;
+ padding:9px 13px;
+}
+#cosmos-ai-chat {
+ flex:1;overflow-y:auto;padding:15px;
+ display:flex;flex-direction:column;gap:12px;
+}
+.cosmos-ai-msg {
+ max-width:88%;padding:12px 14px;border-radius:13px;
+ line-height:1.55;white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.cosmos-ai-bot {background:#142f50;align-self:flex-start}
+.cosmos-ai-user {background:#075985;align-self:flex-end}
+#cosmos-ai-suggestions {
+ display:flex;gap:7px;flex-wrap:wrap;padding:8px 12px;
+}
+#cosmos-ai-suggestions button {
+ background:#152c48;color:#bae6fd;
+ border:1px solid #315b91;border-radius:12px;padding:8px;
+}
+#cosmos-ai-form {
+ display:flex;gap:8px;padding:12px;
+ background:#08162c;border-top:1px solid #315b91;
+}
+#cosmos-ai-input {
+ min-width:0;flex:1;background:#172c49;color:white;
+ border:1px solid #5283b5;border-radius:12px;
+ padding:13px;font-size:15px;
+}
+#cosmos-ai-send {
+ background:#087eae;color:white;border:0;
+ border-radius:12px;padding:12px 18px;font-weight:bold;
+}
+#cosmos-ai-mode {
+ margin:0 12px 10px;padding:9px;
+ border-radius:9px;background:#142f50;color:white;
+ border:1px solid #315b91;
+}
+</style>
+
+<button id="cosmos-ai-open" type="button">🤖 COSMOS AI</button>
+
+<div id="cosmos-ai" aria-hidden="true">
+ <div id="cosmos-ai-window">
+  <div id="cosmos-ai-header">
+   <div>
+    <h2>🌌 COSMOS AI</h2>
+    <small>Your Space Learning Assistant</small>
+   </div>
+   <button id="cosmos-ai-close">✕ Close</button>
+  </div>
+
+  <div id="cosmos-ai-topics">
+   <button data-topic="solar system">🪐 Planets</button>
+   <button data-topic="black hole">🕳 Black holes</button>
+   <button data-topic="galaxy">🌌 Galaxies</button>
+   <button data-topic="stars">⭐ Stars</button>
+   <button data-topic="rockets">🚀 Rockets</button>
+   <button data-topic="missions">🛰 Missions</button>
+   <button data-topic="moon">🌙 Moon</button>
+   <button data-topic="universe">✨ Universe</button>
+  </div>
+
+  <select id="cosmos-ai-mode">
+   <option value="simple">Simple explanation</option>
+   <option value="normal" selected>Detailed explanation</option>
+   <option value="advanced">Advanced explanation</option>
+   <option value="quiz">Quiz mode</option>
+  </select>
+
+  <div id="cosmos-ai-chat" aria-live="polite">
+   <div class="cosmos-ai-msg cosmos-ai-bot">
+    Welcome to COSMOS AI! 🌌
+
+    Ask me about space, planets, galaxies, stars, rockets and more.
+
+    Choose a topic above or type your question below.
+   </div>
+  </div>
+
+  <div id="cosmos-ai-suggestions">
+   <button data-question="How does a black hole work?">How do black holes work?</button>
+   <button data-question="Tell me about Saturn">Tell me about Saturn</button>
+   <button data-question="How do rockets work?">How do rockets work?</button>
+   <button data-question="How big is the universe?">How big is the universe?</button>
+  </div>
+
+  <form id="cosmos-ai-form">
+   <input id="cosmos-ai-input" placeholder="Ask anything about space..." autocomplete="off" required>
+   <button id="cosmos-ai-send" type="submit">Send ➤</button>
+  </form>
+ </div>
+</div>
+
+<script>
+(() => {
+ const root=document.getElementById("cosmos-ai");
+ const chat=document.getElementById("cosmos-ai-chat");
+ const input=document.getElementById("cosmos-ai-input");
+ const mode=document.getElementById("cosmos-ai-mode");
+
+ const knowledge = [
+  {
+   keys:["sun","solar system","planets","mercury","venus","earth","mars","jupiter","saturn","uranus","neptune"],
+   title:"The Solar System",
+   simple:"Our solar system contains the Sun, eight planets, their moons, dwarf planets, asteroids and comets. The Sun is its central star.",
+   normal:"The solar system formed about 4.6 billion years ago from a cloud of gas and dust. The four inner planets are rocky. Jupiter and Saturn are gas giants, while Uranus and Neptune are ice giants. Gravity keeps planets in orbit around the Sun.",
+   advanced:"Planetary motion is governed primarily by gravitational interactions. The approximate orbital motion of a planet follows Kepler's laws, while more precise models account for perturbations from other bodies, orbital eccentricity and relativistic effects."
+  },
+  {
+   keys:["black hole","event horizon","singularity"],
+   title:"Black Holes",
+   simple:"A black hole is a region of space where gravity is so strong that nothing, not even light, can escape from inside its event horizon.",
+   normal:"Black holes can form when massive stars collapse. Their event horizon marks the boundary beyond which escape is impossible. Some black holes are millions or billions of times more massive than the Sun and lie at the centers of galaxies.",
+   advanced:"Black holes are described in general relativity by solutions to Einstein's field equations. Their observable properties include mass, angular momentum and electric charge. Accretion disks and jets can produce powerful emissions outside the event horizon."
+  },
+  {
+   keys:["galaxy","milky way","andromeda"],
+   title:"Galaxies",
+   simple:"A galaxy is a huge collection of stars, gas, dust and dark matter held together by gravity.",
+   normal:"Our home galaxy is the Milky Way, a barred spiral galaxy containing hundreds of billions of stars. Galaxies can be spiral, elliptical or irregular. They interact and sometimes merge over cosmic timescales.",
+   advanced:"Galactic structure is shaped by gravitational dynamics, star formation, gas accretion and dark matter halos. Rotation curves provide important evidence for matter beyond what is directly visible."
+  },
+  {
+   keys:["star","stars","supernova","neutron star"],
+   title:"Stars",
+   simple:"Stars are enormous spheres of hot plasma. They produce energy through nuclear fusion in their cores.",
+   normal:"Stars form inside clouds of gas and dust. During most of their lives, hydrogen nuclei fuse into helium. Their later evolution depends largely on their initial mass. Some end as white dwarfs, neutron stars or black holes.",
+   advanced:"Main-sequence stars are supported by hydrostatic equilibrium between gravitational pressure and internal pressure. Their luminosity, temperature and spectral properties depend on mass, composition and evolutionary stage."
+  },
+  {
+   keys:["moon","lunar","eclipse","tides"],
+   title:"The Moon",
+   simple:"The Moon is Earth's natural satellite. It shines because it reflects sunlight.",
+   normal:"The Moon has a rocky surface covered with craters, mountains and ancient lava plains. Its gravity contributes to Earth's ocean tides. Its phases occur because we see changing portions of its sunlit half.",
+   advanced:"The Moon's orbital evolution is influenced by tidal interactions with Earth. Lunar geology records ancient impact events and volcanic activity, providing evidence about the early history of the Earth-Moon system."
+  },
+  {
+   keys:["rocket","rockets","spacecraft","orbit","launch"],
+   title:"Rockets and Spaceflight",
+   simple:"Rockets move by expelling gas in one direction, pushing themselves in the opposite direction.",
+   normal:"Rockets use Newton's third law of motion. They carry fuel and oxidizer, allowing them to operate even in space. Multistage rockets discard empty sections to reduce mass during flight.",
+   advanced:"Rocket performance depends on thrust, specific impulse, propellant mass fraction and gravity losses. Orbital insertion requires achieving sufficient horizontal velocity, not simply traveling upward."
+  },
+  {
+   keys:["mission","nasa","isro","esa","apollo","voyager","chandrayaan","perseverance","jwst"],
+   title:"Space Missions",
+   simple:"Space missions use spacecraft, landers, rovers and telescopes to explore the universe.",
+   normal:"Major missions have studied the Moon, Mars, planets and distant galaxies. Examples include Apollo, Voyager, Chandrayaan, Perseverance and the James Webb Space Telescope.",
+   advanced:"Mission design involves trajectory optimization, navigation, thermal management, communication links, scientific instrumentation and constraints on spacecraft mass and power."
+  },
+  {
+   keys:["universe","big bang","cosmology","expansion"],
+   title:"The Universe",
+   simple:"The universe includes all space, time, matter and energy that we can study.",
+   normal:"The leading scientific model says the universe began expanding from a very hot, dense early state about 13.8 billion years ago. It continues to expand today. Scientists study its evolution using galaxies, cosmic background radiation and other observations.",
+   advanced:"Modern cosmology uses the Lambda-CDM model, which describes cosmic expansion using general relativity, ordinary matter, dark matter and dark energy. Observations of the cosmic microwave background strongly constrain cosmological parameters."
+  },
+  {
+   keys:["comet","asteroid","meteor","meteoroid"],
+   title:"Small Solar System Objects",
+   simple:"Asteroids are rocky objects, comets contain ice and dust, and meteors are the streaks of light caused by particles entering an atmosphere.",
+   normal:"Asteroids are common in the asteroid belt between Mars and Jupiter. Comets can develop glowing comas and tails when they approach the Sun. Meteoroids become meteors when they enter Earth's atmosphere.",
+   advanced:"The orbital distributions of small bodies preserve clues about planetary formation and gravitational migration. Their compositions are studied through telescopic spectroscopy and spacecraft observations."
+  },
+  {
+   keys:["aurora","solar flare","solar wind","space weather"],
+   title:"Space Weather",
+   simple:"Space weather is the changing condition of the space environment, especially due to activity from the Sun.",
+   normal:"Solar flares and coronal mass ejections can disturb Earth's magnetic environment. These events can create auroras and sometimes affect satellites, radio communications and electrical systems.",
+   advanced:"Space weather forecasting combines solar observations, magnetohydrodynamic models and measurements of the solar wind and Earth's magnetosphere."
+  },
+  {
+   keys:["telescope","hubble","webb","jwst"],
+   title:"Space Telescopes",
+   simple:"Telescopes collect light so scientists can study distant objects in space.",
+   normal:"Hubble observes in ultraviolet, visible and near-infrared wavelengths. The James Webb Space Telescope specializes in infrared observations, helping scientists study early galaxies, star formation and exoplanet atmospheres.",
+   advanced:"Astronomical instruments use detectors, spectroscopy, photometry and interferometric methods to extract information about the physical properties and evolution of celestial objects."
+  },
+  {
+   keys:["exoplanet","alien","extraterrestrial","life in space"],
+   title:"Exoplanets and Life",
+   simple:"An exoplanet is a planet orbiting a star outside our solar system. Scientists are searching for environments that might support life.",
+   normal:"Thousands of exoplanets have been confirmed. Scientists study their size, orbit, temperature and atmospheres. No life beyond Earth has been confirmed.",
+   advanced:"Exoplanet detection methods include transits, radial velocity, microlensing and direct imaging. Atmospheric characterization can identify molecules, but detecting a molecule alone does not prove biological activity."
+  }
+ ];
+
+ const quiz = [
+  ["Which planet is called the Red Planet?","Mars",["Venus","Mars","Jupiter","Neptune"]],
+  ["What is the Sun?","A star",["A planet","A galaxy","A star","A comet"]],
+  ["Which planet has prominent rings?","Saturn",["Earth","Mercury","Saturn","Mars"]],
+  ["What galaxy contains our solar system?","Milky Way",["Andromeda","Milky Way","Whirlpool","Sombrero"]],
+  ["What force keeps planets in orbit?","Gravity",["Friction","Magnetism","Gravity","Sound"]]
+ ];
+ let quizIndex=0,quizScore=0,waiting=false;
+
+ function addMessage(text,type="bot") {
+  const el=document.createElement("div");
+  el.className="cosmos-ai-msg cosmos-ai-"+type;
+  el.textContent=text;
+  chat.appendChild(el);
+  chat.scrollTop=chat.scrollHeight;
+ }
+ function clean(s){return s.toLowerCase().replace(/[^\w\s]/g," ");}
+ function answer(q) {
+  const text=clean(q);
+  const words=text.split(/\s+/).filter(w=>w.length>2);
+  let best=null,bestScore=0;
+  knowledge.forEach(item=>{
+   let score=0;
+   item.keys.forEach(key=>{
+    const k=clean(key);
+    if(text.includes(k)) score+=k.includes(" ")?5:3;
+    else if(words.includes(k)) score+=2;
+   });
+   if(score>bestScore){bestScore=score;best=item;}
+  });
+  if(!best) {
+   return "I couldn't find a strong match in my built-in astronomy library for that question.\n\nTry asking about planets, black holes, galaxies, stars, the Moon, rockets, missions, the universe, comets, space weather or telescopes.";
+  }
+  const level=mode.value;
+  if(level==="simple")return best.title+"\n\n"+best.simple;
+  if(level==="advanced")return best.title+"\n\n"+best.advanced;
+  return best.title+"\n\n"+best.normal;
+ }
+
+ function showQuiz() {
+  if(quizIndex>=quiz.length) {
+   addMessage("Quiz complete! Your score: "+quizScore+"/"+quiz.length+". Select Quiz mode and send another message to restart.","bot");
+   quizIndex=0;quizScore=0;waiting=false;return;
+  }
+  const q=quiz[quizIndex];
+  addMessage("Question "+(quizIndex+1)+": "+q[0]+"\n\n"+q[2].map((a,i)=>(i+1)+". "+a).join("\n")+"\n\nType the number of your answer.","bot");
+  waiting=true;
+ }
+
+ function send(q) {
+  if(!q.trim())return;
+  addMessage(q,"user");
+  if(mode.value==="quiz") {
+   if(!waiting) {showQuiz();return;}
+   const current=quiz[quizIndex];
+   const n=Number(q.trim());
+   if(n>=1&&n<=4) {
+    if(current[2][n-1]===current[1]) {
+     quizScore++;addMessage("Correct! ⭐","bot");
+    } else addMessage("Not quite. The correct answer is "+current[1]+".","bot");
+    quizIndex++;waiting=false;showQuiz();
+   } else addMessage("Please type a number from 1 to 4.","bot");
+   return;
+  }
+  addMessage(answer(q));
+ }
+
+ $("cosmos-ai-open").addEventListener("click",()=>{
+  root.classList.add("open");root.setAttribute("aria-hidden","false");input.focus();
+ });
+ $("cosmos-ai-close").addEventListener("click",()=>{
+  root.classList.remove("open");root.setAttribute("aria-hidden","true");
+ });
+ $("cosmos-ai-form").addEventListener("submit",e=>{
+  e.preventDefault();send(input.value);input.value="";input.focus();
+ });
+ document.querySelectorAll("#cosmos-ai-topics button").forEach(b=>{
+  b.addEventListener("click",()=>send("Tell me about "+b.dataset.topic));
+ });
+ document.querySelectorAll("#cosmos-ai-suggestions button").forEach(b=>{
+  b.addEventListener("click",()=>send(b.dataset.question));
+ });
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") {
+   root.classList.remove("open");root.setAttribute("aria-hidden","true");
+  }
+ });
+})();
+</script>
+<!-- END COSMOS AI -->
+
 
 </body>
 </html>
