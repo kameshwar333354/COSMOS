@@ -1,2111 +1,315 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b18">
-<meta name="description" content="COSMOS — Explore the universe, planets, galaxies, space missions and astronomy. An educational space encyclopedia built by Ansh Kumar.">
 <title>COSMOS — The Universe Explorer</title>
-
+<meta name="description" content="Explore planets, galaxies, missions and the wonders of space with COSMOS.">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap');
-
 :root{
-  --bg:#080b18;
-  --panel:#11172b;
-  --panel2:#151d35;
-  --text:#f3f5ff;
-  --muted:#a5afca;
-  --purple:#a78bfa;
-  --blue:#60a5fa;
-  --cyan:#67e8f9;
-  --line:rgba(255,255,255,.1);
-  --glow:0 0 35px rgba(124,92,255,.18);
+  --bg:#070b19;--panel:#101a31;--panel2:#14213d;
+  --text:#f3f6ff;--muted:#9eacc9;--accent:#8b7cff;
+  --cyan:#5de1ed;--line:#253453;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
+*{box-sizing:border-box}
 body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:'DM Sans',sans-serif;
-  overflow-x:hidden;
+  margin:0;background:radial-gradient(ellipse at 70% 0%,#17244b 0%,#070b19 55%);
+  color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh;
 }
 button,input{font:inherit}
 button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-::selection{background:#8b5cf6;color:white}
-#stars{
-  position:fixed;inset:0;width:100%;height:100%;
-  z-index:-2;pointer-events:none
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{
+  background:rgba(8,14,31,.96);border-right:1px solid var(--line);
+  padding:22px 15px;position:sticky;top:0;height:100vh;overflow-y:auto;
 }
-.aurora{
-  position:fixed;width:500px;height:500px;border-radius:50%;
-  filter:blur(120px);opacity:.12;z-index:-1;pointer-events:none;
-  background:#7544ff;top:5%;left:-200px
+.logo{font-size:25px;font-weight:900;letter-spacing:4px;margin:5px 10px}
+.logo span{color:var(--cyan)}
+.tagline{font-size:11px;color:var(--muted);margin:0 10px 25px}
+.nav-label{font-size:10px;color:#7586aa;letter-spacing:2px;margin:22px 10px 9px}
+.nav-btn{
+  display:flex;align-items:center;gap:12px;width:100%;padding:12px;
+  color:#cbd6ef;background:transparent;border:0;border-radius:10px;
+  text-align:left;margin:3px 0;transition:.2s;
 }
-.aurora.two{
-  background:#087acb;top:55%;left:auto;right:-250px
+.nav-btn:hover,.nav-btn.active{background:#1b2b4c;color:white}
+.nav-btn.active{box-shadow:inset 3px 0 var(--cyan)}
+.nav-icon{width:23px;text-align:center;font-size:18px}
+.sidebar-footer{font-size:11px;color:var(--muted);line-height:1.7;margin:30px 10px}
+.main{min-width:0;padding:22px 30px 45px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
+.crumb{color:var(--muted);font-size:13px}
+.search{max-width:370px;width:100%;position:relative}
+.search input{
+  width:100%;background:#111d36;border:1px solid var(--line);
+  border-radius:12px;padding:13px 15px;color:white;outline:none;
 }
-.top-credit{
-  text-align:center;padding:9px 12px;font-size:11px;
-  letter-spacing:2px;text-transform:uppercase;
-  color:#c4b5fd;background:rgba(116,75,255,.09);
-  border-bottom:1px solid var(--line)
-}
-.nav{
-  position:sticky;top:0;z-index:50;
-  background:rgba(8,11,24,.88);
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line)
-}
-.nav-inner{
-  max-width:1250px;margin:auto;padding:14px 22px;
-  display:flex;align-items:center;justify-content:space-between;gap:18px
-}
-.brand{
-  font-family:Orbitron,sans-serif;font-size:21px;font-weight:800;
-  letter-spacing:3px;color:white;white-space:nowrap
-}
-.brand span{color:var(--purple)}
-.nav-links{display:flex;gap:19px;align-items:center}
-.nav-links a{
-  font-size:12px;color:var(--muted);transition:.2s
-}
-.nav-links a:hover{color:white}
-.nav-actions{display:flex;align-items:center;gap:9px}
-.icon-btn,.menu-btn{
-  width:38px;height:38px;border-radius:12px;
-  background:var(--panel);border:1px solid var(--line);
-  color:white;font-size:17px
-}
-.menu-btn{display:none}
-.container{max-width:1150px;margin:auto;padding:0 22px}
+.search input:focus{border-color:var(--cyan)}
+.menu-toggle{display:none;background:#172442;color:white;border:1px solid var(--line);padding:10px;border-radius:9px}
 .hero{
-  min-height:620px;display:grid;place-items:center;
-  text-align:center;position:relative;padding:90px 20px 80px;
-  overflow:hidden
+  border:1px solid #34436a;border-radius:23px;padding:36px;
+  background:linear-gradient(115deg,rgba(38,55,105,.9),rgba(13,23,48,.75)),
+  radial-gradient(circle at 85% 30%,#7052c9,transparent 35%);
+  position:relative;overflow:hidden;min-height:250px;
 }
-.hero:before{
-  content:"";position:absolute;width:440px;height:440px;
-  border-radius:50%;background:radial-gradient(circle,#7c3aed45,transparent 68%);
-  top:20px;left:50%;transform:translateX(-50%);filter:blur(10px)
+.hero:after{content:"✦  ·   ✧      ·   ✦";position:absolute;right:25px;top:30px;color:#a8baff;font-size:28px;letter-spacing:12px;opacity:.6}
+.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:bold}
+h1{font-size:clamp(38px,6vw,66px);margin:15px 0 8px;letter-spacing:2px}
+.hero p{max-width:600px;color:#c4d0eb;line-height:1.7}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.primary,.secondary{
+  border:0;border-radius:10px;padding:12px 17px;font-weight:bold;
 }
-.hero-content{position:relative;max-width:850px}
-.eyebrow{
-  display:inline-flex;gap:9px;align-items:center;
-  color:#c4b5fd;border:1px solid #a78bfa55;
-  border-radius:50px;padding:9px 15px;font-size:11px;
-  letter-spacing:2px;text-transform:uppercase;background:#8b5cf614
-}
-.pulse{
-  width:7px;height:7px;background:#67e8f9;border-radius:50%;
-  box-shadow:0 0 12px #67e8f9
-}
-.hero h1{
-  font-family:Orbitron,sans-serif;font-size:clamp(48px,10vw,105px);
-  letter-spacing:7px;margin:25px 0 12px;line-height:1.1;
-  background:linear-gradient(100deg,#fff 15%,#c4b5fd 48%,#67e8f9 90%);
-  -webkit-background-clip:text;background-clip:text;color:transparent
-}
-.hero h2{
-  font-size:clamp(17px,3vw,25px);font-weight:500;color:#d9def3
-}
-.hero p{
-  max-width:650px;margin:18px auto 27px;
-  color:var(--muted);line-height:1.8;font-size:15px
-}
-.btn{
-  border:0;border-radius:12px;padding:13px 19px;
-  color:white;background:linear-gradient(110deg,#7c3aed,#2563eb);
-  font-weight:700;box-shadow:var(--glow);transition:.2s;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px
-}
-.btn:hover{transform:translateY(-3px);filter:brightness(1.15)}
-.btn.secondary{
-  background:var(--panel);border:1px solid var(--line);box-shadow:none
-}
-.hero-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.hero-stats{
-  display:flex;justify-content:center;gap:40px;flex-wrap:wrap;
-  margin-top:55px
-}
-.stat strong{display:block;font:700 24px Orbitron;color:#c4b5fd}
-.stat span{font-size:11px;color:var(--muted)}
-.section{padding:80px 0}
-.section-head{margin-bottom:28px}
-.kicker{
-  color:#a78bfa;font-size:11px;letter-spacing:3px;
-  text-transform:uppercase;font-weight:700;margin-bottom:9px
-}
-.section-title{
-  font:700 clamp(25px,5vw,39px) Orbitron,sans-serif;
-  line-height:1.3
-}
-.section-desc{color:var(--muted);line-height:1.8;margin-top:10px;max-width:690px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.primary{background:linear-gradient(90deg,#7164ed,#3dbfd4);color:white}
+.secondary{background:#26385d;color:white;border:1px solid #40537c}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 15px}
+.section-head h2{margin:0;font-size:22px}
+.section-head p{color:var(--muted);font-size:12px;margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:17px 0 28px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:14px}
+.stat strong{display:block;font-size:24px;color:var(--cyan);margin-bottom:5px}
+.stat span{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px}
 .card{
-  background:linear-gradient(145deg,rgba(25,34,61,.92),rgba(13,19,38,.95));
-  border:1px solid var(--line);border-radius:19px;overflow:hidden;
-  transition:.25s;box-shadow:0 12px 35px #0002
+  background:linear-gradient(145deg,#14213d,#0e172c);
+  border:1px solid var(--line);border-radius:16px;padding:18px;
+  min-height:150px;transition:.2s;display:flex;flex-direction:column;
 }
-.card:hover{transform:translateY(-5px);border-color:#a78bfa75;box-shadow:var(--glow)}
-.card-body{padding:19px}
-.card h3{font-size:17px;margin-bottom:8px}
-.card p{font-size:13px;line-height:1.75;color:var(--muted)}
-.card-image{height:175px;position:relative;overflow:hidden;background:#151c38}
-.card-image img{width:100%;height:100%;object-fit:cover;transition:.5s}
-.card:hover .card-image img{transform:scale(1.06)}
-.card-tag{
-  display:inline-block;font-size:10px;letter-spacing:1px;
-  color:#c4b5fd;background:#8b5cf622;padding:6px 9px;
-  border-radius:30px;margin-bottom:10px
-}
-.learn-btn{
-  background:transparent;border:0;color:#a5b4fc;
-  font-size:12px;font-weight:700;margin-top:14px
-}
-.learn-btn:hover{color:white}
-.planet-symbol{
-  height:175px;display:grid;place-items:center;
-  background:radial-gradient(circle,#26375d,#10172d 65%,#0c1122)
-}
-.planet-orb{
-  width:100px;height:100px;border-radius:50%;
-  box-shadow:inset -17px -10px 25px #0009,0 0 32px #fff2;
-  position:relative
-}
-.planet-orb:after{
-  content:"";position:absolute;inset:0;border-radius:50%;
-  background:linear-gradient(120deg,#fff5,transparent 42%,#0007)
-}
-.mercury{background:linear-gradient(120deg,#b9a99a,#66534a,#d4c4b3)}
-.venus{background:linear-gradient(120deg,#ffe0a3,#bc7144,#774329)}
-.earth{background:linear-gradient(120deg,#4eb6fa,#1252a2 55%,#31a56b)}
-.mars{background:linear-gradient(120deg,#ffb17a,#c74b2d,#702d22)}
-.jupiter{background:repeating-linear-gradient(0deg,#d8b38b 0 9px,#9a634c 10px 16px,#e4c6a1 17px 24px)}
-.saturn{
-  background:linear-gradient(120deg,#e9d29d,#b78d56,#82613d)
-}
-.saturn:before{
-  content:"";position:absolute;width:150px;height:43px;
-  border:9px solid #d8bd8c;border-left-color:#b08b60;
-  border-right-color:#e8d7aa;border-radius:50%;
-  transform:rotate(-20deg);left:-25px;top:29px;z-index:0
-}
-.uranus{background:linear-gradient(120deg,#b7f2f3,#6bbbc8,#397d9a)}
-.neptune{background:linear-gradient(120deg,#8caeff,#2254d0,#122b83)}
-.search-wrap{
-  display:flex;gap:10px;max-width:600px;margin:25px 0 20px
-}
-.search-wrap input{
-  flex:1;min-width:0;padding:14px 16px;
-  border:1px solid var(--line);border-radius:12px;
-  background:#11182d;color:white;outline:none
-}
-.search-wrap input:focus{border-color:#a78bfa}
-.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.filter{
-  border:1px solid var(--line);background:#121a30;color:var(--muted);
-  padding:8px 13px;border-radius:30px;font-size:11px
-}
-.filter.active,.filter:hover{background:#7044cb;color:white;border-color:#a78bfa}
-.info-strip{
-  padding:25px;border:1px solid #8b5cf644;
-  border-radius:18px;background:linear-gradient(100deg,#38216c55,#122c4c55);
-  display:flex;justify-content:space-between;gap:20px;align-items:center
-}
-.info-strip p{font-size:13px;color:var(--muted);line-height:1.7}
-.info-strip h3{font:600 19px Orbitron;margin-bottom:8px}
-.mission-list{display:grid;gap:12px}
-.mission{
-  display:grid;grid-template-columns:110px 1fr auto;
-  align-items:center;gap:17px;padding:17px;
-  background:var(--panel);border:1px solid var(--line);border-radius:15px
-}
-.mission-year{font:700 17px Orbitron;color:#a78bfa}
-.mission h3{font-size:15px;margin-bottom:5px}
-.mission p{font-size:12px;color:var(--muted);line-height:1.6}
-.mission-type{font-size:10px;color:#67e8f9;background:#67e8f911;padding:7px 9px;border-radius:20px}
-.article-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.article{padding:22px}
-.article h3{font-size:18px;margin:8px 0}
-.article p{font-size:13px;line-height:1.8;color:var(--muted)}
-.fact-box{
-  margin-top:14px;padding:12px;border-left:2px solid #a78bfa;
-  background:#a78bfa10;color:#d9d5f5;font-size:12px;line-height:1.7
-}
-.timeline{border-left:2px solid #7954d5;margin-left:12px;padding-left:24px;display:grid;gap:23px}
-.timeline-item{position:relative}
-.timeline-item:before{
-  content:"";position:absolute;left:-31px;top:5px;width:11px;height:11px;
-  background:#a78bfa;border-radius:50%;box-shadow:0 0 15px #a78bfa
-}
-.timeline-item strong{font:700 13px Orbitron;color:#c4b5fd}
-.timeline-item h3{font-size:15px;margin:5px 0}
-.timeline-item p{font-size:12px;color:var(--muted);line-height:1.7}
-.quiz-box{
-  max-width:720px;padding:26px;background:var(--panel);
-  border:1px solid var(--line);border-radius:20px
-}
-.quiz-progress{height:5px;background:#27304a;border-radius:10px;margin:18px 0;overflow:hidden}
-.quiz-progress div{height:100%;background:linear-gradient(90deg,#8b5cf6,#60a5fa);width:0;transition:.3s}
-.quiz-question{font-size:19px;line-height:1.5;margin:15px 0}
-.quiz-options{display:grid;gap:10px}
-.quiz-option{
-  padding:13px 15px;border:1px solid var(--line);
-  background:#18213a;border-radius:12px;color:white;text-align:left;
-  font-size:13px;transition:.2s
-}
-.quiz-option:hover{border-color:#a78bfa;background:#39286a}
-.quiz-option.correct{border-color:#34d399;background:#064e3b55}
-.quiz-option.wrong{border-color:#fb7185;background:#7f1d1d55}
-.quiz-feedback{margin:13px 0;color:#c4b5fd;font-size:13px;min-height:20px}
-.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.gallery-item{
-  height:190px;border-radius:15px;overflow:hidden;
-  cursor:pointer;border:1px solid var(--line);background:#141d34
-}
-.gallery-item img{width:100%;height:100%;object-fit:cover;transition:.4s}
-.gallery-item:hover img{transform:scale(1.08)}
-.footer{
-  border-top:1px solid var(--line);padding:40px 20px;
-  text-align:center;color:var(--muted);font-size:12px;line-height:2
-}
-.footer strong{color:#c4b5fd;font-family:Orbitron}
+.card:hover{transform:translateY(-3px);border-color:#697bd0;box-shadow:0 12px 30px #0004}
+.card-icon{font-size:27px;margin-bottom:13px}
+.card h3{font-size:16px;margin:0 0 8px}
+.card p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 15px}
+.card button{margin-top:auto;align-self:flex-start}
+.open-link{background:transparent;border:0;color:var(--cyan);padding:5px 0;font-weight:bold}
+.welcome{color:var(--muted);line-height:1.7;font-size:14px}
+.hidden{display:none!important}
+footer{border-top:1px solid var(--line);margin-top:35px;padding-top:20px;color:var(--muted);font-size:12px;line-height:1.8}
 .modal{
-  position:fixed;inset:0;background:#02040bdc;z-index:100;
-  display:none;place-items:center;padding:18px;backdrop-filter:blur(9px)
+  position:fixed;inset:0;background:#030713dd;z-index:10;
+  display:none;align-items:center;justify-content:center;padding:18px;
 }
-.modal.show{display:grid}
+.modal.show{display:flex}
 .modal-box{
-  width:min(650px,100%);max-height:85vh;overflow:auto;
-  background:#111a31;border:1px solid #a78bfa55;
-  border-radius:20px;padding:25px;position:relative
+  width:min(600px,100%);max-height:85vh;overflow:auto;
+  background:#101c35;border:1px solid #40517b;border-radius:18px;padding:23px;
 }
-.modal-close{
-  position:absolute;right:16px;top:14px;
-  background:#27304a;border:0;color:white;border-radius:9px;
-  width:34px;height:34px;font-size:19px
-}
-.modal-box h2{font:700 23px Orbitron;margin:8px 40px 14px 0}
-.modal-box p{font-size:14px;line-height:1.85;color:#c0c9df;margin:10px 0}
-.modal-box h3{margin-top:17px;color:#c4b5fd}
-.modal-box ul{padding-left:20px;color:#c0c9df;font-size:13px;line-height:2}
-.backtop{
-  position:fixed;bottom:20px;right:20px;z-index:40;
-  width:43px;height:43px;border-radius:14px;
-  border:1px solid var(--line);background:#1a2140;color:white;
-  display:none;font-size:19px
-}
-.backtop.show{display:block}
-.empty{color:var(--muted);font-size:13px;padding:25px;text-align:center;grid-column:1/-1}
-.small-note{font-size:11px;color:var(--muted);line-height:1.7}
-body.light{
-  --bg:#eef2ff;--panel:#fff;--panel2:#f3f5ff;
-  --text:#18213b;--muted:#59647e;--line:rgba(25,35,65,.14);
-}
-body.light .nav{background:#eef2ffdf}
-body.light .brand,body.light .nav-links a{color:#18213b}
-body.light .icon-btn,body.light .menu-btn,
-body.light .filter,body.light .search-wrap input,
-body.light .quiz-option{color:#18213b;background:#fff}
-body.light .card{background:#fff}
-body.light .modal-box{background:#fff;color:#18213b}
-body.light .modal-box p,body.light .modal-box ul{color:#48536d}
-@media(max-width:850px){
-  .nav-links{
-    display:none;position:absolute;top:100%;left:0;right:0;
-    background:#0e1428;padding:18px 22px;
-    border-bottom:1px solid var(--line);
-    flex-direction:column;align-items:flex-start
-  }
-  .nav-links.open{display:flex}
-  .menu-btn{display:block}
-  .grid{grid-template-columns:repeat(2,1fr)}
-  .gallery-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:570px){
-  .hero{min-height:550px;padding-top:70px}
-  .hero-stats{gap:23px}
-  .grid,.article-grid{grid-template-columns:1fr}
-  .gallery-grid{grid-template-columns:repeat(2,1fr)}
-  .gallery-item{height:140px}
-  .mission{grid-template-columns:75px 1fr}
-  .mission-type{grid-column:2}
-  .section{padding:60px 0}
-  .info-strip{display:block}
-  .info-strip .btn{margin-top:15px}
-  .nav-inner{padding:12px 15px}
-  .brand{font-size:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{margin:0}
+.close{background:#263653;color:white;border:0;border-radius:8px;padding:8px 12px}
+.modal-box p{color:#c1cce4;line-height:1.7}
+.modal-box input{width:100%;padding:12px;background:#091328;color:white;border:1px solid var(--line);border-radius:9px}
+.answer{background:#192b4b;padding:14px;border-radius:10px;margin-top:12px;line-height:1.6}
+.quiz-option{display:block;width:100%;text-align:left;background:#1a2a49;color:white;border:1px solid #35476b;padding:12px;border-radius:9px;margin:8px 0}
+.quiz-option:hover{border-color:var(--cyan)}
+@media(max-width:800px){
+ .app{grid-template-columns:1fr}
+ .sidebar{position:fixed;z-index:8;left:-280px;width:260px;transition:.25s}
+ .sidebar.open{left:0}
+ .menu-toggle{display:block}
+ .main{padding:16px}
+ .hero{padding:25px}
+ .stats{grid-template-columns:1fr}
+ .topbar{flex-wrap:wrap}
+ .search{order:3;max-width:none}
 }
 </style>
 </head>
-
 <body>
-<canvas id="stars"></canvas>
-<div class="aurora"></div>
-<div class="aurora two"></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="logo">✦ COS<span>MOS</span></div>
+  <div class="tagline">THE UNIVERSE EXPLORER</div>
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-btn active" data-view="home"><span class="nav-icon">⌂</span>Home</button>
+  <button class="nav-btn" data-view="solar"><span class="nav-icon">🪐</span>Solar System</button>
+  <button class="nav-btn" data-view="universe"><span class="nav-icon">🌌</span>Universe</button>
+  <button class="nav-btn" data-view="missions"><span class="nav-icon">🚀</span>Space Missions</button>
+  <button class="nav-btn" data-view="learn"><span class="nav-icon">📚</span>Learning Centre</button>
+  <div class="nav-label">DISCOVER MORE</div>
+  <button class="nav-btn" data-view="tools"><span class="nav-icon">🧪</span>Space Tools</button>
+  <button class="nav-btn" data-view="games"><span class="nav-icon">🎮</span>Games & Challenges</button>
+  <button class="nav-btn" data-view="quiz"><span class="nav-icon">🧠</span>Quiz Zone</button>
+  <button class="nav-btn" data-view="gallery"><span class="nav-icon">📸</span>Gallery</button>
+  <button class="nav-btn" data-view="assistant"><span class="nav-icon">🤖</span>COSMOS AI</button>
+  <div class="nav-label">PROJECT</div>
+  <button class="nav-btn" data-view="about"><span class="nav-icon">ℹ️</span>About COSMOS</button>
+  <div class="sidebar-footer">✦ Explore. Learn. Discover.<br>Built by Ansh Kumar</div>
+</aside>
 
-<div class="top-credit">✦ A SPACE EXPLORATION PROJECT · BUILT BY ANSH KUMAR ✦</div>
-
-<header class="nav">
- <div class="nav-inner">
-  <a class="brand" href="#home">COS<span>MOS</span></a>
-  <nav class="nav-links" id="navLinks">
-   <a href="#home">Home</a>
-   <a href="#solar">Solar System</a>
-   <a href="#universe">Universe</a>
-   <a href="#missions">Missions</a>
-   <a href="#knowledge">Knowledge</a>
-   <a href="#quiz">Quiz</a>
-   <a href="#gallery">Gallery</a>
-   <a href="#about">About</a>
-  </nav>
-  <div class="nav-actions">
-   <button class="icon-btn" id="themeBtn" title="Toggle theme">☼</button>
-   <button class="icon-btn" id="searchBtn" title="Search">⌕</button>
-   <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+<main class="main">
+  <div class="topbar">
+    <button class="menu-toggle" id="menuToggle">☰ Menu</button>
+    <div class="crumb">COSMOS <span style="color:var(--cyan)">/</span> <span id="crumb">Home</span></div>
+    <div class="search"><input id="search" placeholder="⌕  Search planets, missions, topics..."></div>
   </div>
- </div>
-</header>
-
-<main>
-<section class="hero" id="home">
- <div class="hero-content">
-  <div class="eyebrow"><span class="pulse"></span> YOUR JOURNEY BEYOND EARTH</div>
-  <h1>COSMOS</h1>
-  <h2>The Universe Explorer</h2>
-  <p>
-   From the planets of our solar system to distant galaxies,
-   discover the wonders, mysteries and science of the universe.
-   Your journey through space starts here.
-  </p>
-  <div class="hero-buttons">
-   <a href="#solar" class="btn">🚀 Explore the Universe</a>
-   <a href="#knowledge" class="btn secondary">Discover Space Facts</a>
-  </div>
-  <div class="hero-stats">
-   <div class="stat"><strong>8</strong><span>PLANETS</span></div>
-   <div class="stat"><strong>1</strong><span>SOLAR SYSTEM</span></div>
-   <div class="stat"><strong>∞</strong><span>WONDERS TO EXPLORE</span></div>
-  </div>
- </div>
-</section>
-
-<section class="section" id="solar">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">01 / OUR COSMIC NEIGHBOURHOOD</div>
-   <h2 class="section-title">Explore the Solar System</h2>
-   <p class="section-desc">Our solar system is made up of the Sun, eight planets, dwarf planets, moons, asteroids and comets. Select a planet to discover its secrets.</p>
-  </div>
-  <div class="search-wrap">
-   <input id="planetSearch" placeholder="Search planets..." aria-label="Search planets">
-   <button class="btn" onclick="filterPlanets()">Search</button>
-  </div>
-  <div class="filter-row" id="planetFilters">
-   <button class="filter active" data-filter="all">All planets</button>
-   <button class="filter" data-filter="rocky">Rocky planets</button>
-   <button class="filter" data-filter="giant">Giant planets</button>
-  </div>
-  <div class="grid" id="planetGrid"></div>
-  <div class="info-strip" style="margin-top:25px">
-   <div>
-    <h3>☀ The Sun — Our Star</h3>
-    <p>The Sun is a star at the centre of our solar system. Its gravity holds the planets in orbit, and its energy supports life on Earth.</p>
-   </div>
-   <button class="btn secondary" onclick="openInfo('sun')">Explore the Sun →</button>
-  </div>
- </div>
-</section>
-
-<section class="section" id="universe">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">02 / BEYOND OUR SOLAR SYSTEM</div>
-   <h2 class="section-title">Discover the Universe</h2>
-   <p class="section-desc">The universe contains billions of galaxies, enormous clouds of gas and dust, stars, planets and extraordinary cosmic objects.</p>
-  </div>
-  <div class="grid" id="universeGrid"></div>
- </div>
-</section>
-
-<section class="section" id="missions">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">03 / HUMANITY'S JOURNEY</div>
-   <h2 class="section-title">Historic Space Missions</h2>
-   <p class="section-desc">Explore some important milestones in the history of space exploration.</p>
-  </div>
-  <div class="mission-list" id="missionList"></div>
- </div>
-</section>
-
-<section class="section" id="knowledge">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">04 / LEARN SOMETHING AMAZING</div>
-   <h2 class="section-title">The Knowledge Hub</h2>
-   <p class="section-desc">Understand the science behind space through simple explanations and fascinating facts.</p>
-  </div>
-  <div class="article-grid" id="articleGrid"></div>
- </div>
-</section>
-
-<section class="section" id="timeline">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">05 / THROUGH THE YEARS</div>
-   <h2 class="section-title">Space Exploration Timeline</h2>
-   <p class="section-desc">A selection of milestones that changed how humanity sees the universe.</p>
-  </div>
-  <div class="timeline" id="timelineList"></div>
- </div>
-</section>
-
-<section class="section" id="quiz">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">06 / TEST YOUR KNOWLEDGE</div>
-   <h2 class="section-title">Mission: Space Quiz</h2>
-   <p class="section-desc">Challenge yourself with ten questions about planets, astronomy and space exploration.</p>
-  </div>
-  <div class="quiz-box">
-   <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-    <span class="card-tag">ASTRONOMY CHALLENGE</span>
-    <span id="quizCounter" class="small-note">Question 1 of 10</span>
-   </div>
-   <div class="quiz-progress"><div id="quizProgress"></div></div>
-   <h3 class="quiz-question" id="quizQuestion">Ready for launch?</h3>
-   <div class="quiz-options" id="quizOptions"></div>
-   <div class="quiz-feedback" id="quizFeedback"></div>
-   <button class="btn" id="quizNext" onclick="nextQuestion()" style="display:none">Next question →</button>
-   <div id="quizResult" style="display:none"></div>
-  </div>
-  <p class="small-note" style="margin-top:14px">Your best score is saved on this device.</p>
- </div>
-</section>
-
-<section class="section" id="gallery">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">07 / VISUAL UNIVERSE</div>
-   <h2 class="section-title">Space Gallery</h2>
-   <p class="section-desc">A collection of space and astronomy imagery. Select an image to view it larger. Internet access is required for these external photographs.</p>
-  </div>
-  <div class="gallery-grid" id="galleryGrid"></div>
-  <p class="small-note" style="margin-top:15px">Photographs load from Unsplash. Image availability and licensing are controlled by their respective providers.</p>
- </div>
-</section>
-
-<section class="section" id="about">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">08 / ABOUT THIS PROJECT</div>
-   <h2 class="section-title">A Universe of Curiosity</h2>
-   <p class="section-desc">COSMOS is an educational project designed to make the wonders of astronomy easier and more enjoyable to explore.</p>
-  </div>
-  <div class="grid">
-   <div class="card card-body">
-    <div class="card-tag">OUR PURPOSE</div>
-    <h3>Explore. Learn. Discover.</h3>
-    <p>We believe curiosity is the beginning of discovery. COSMOS brings together accessible information about our solar system, galaxies, scientific ideas and the history of space exploration.</p>
-   </div>
-   <div class="card card-body">
-    <div class="card-tag">PROJECT CREATOR</div>
-    <h3>Built by Ansh Kumar</h3>
-    <p>This educational website was created as a space exploration and science learning project, combining interactive web design with astronomy information.</p>
-   </div>
-   <div class="card card-body">
-    <div class="card-tag">KEEP EXPLORING</div>
-    <h3>Stay Curious</h3>
-    <p>The universe is vast, and science continues to reveal new discoveries. Use this website as a starting point for your own journey into astronomy.</p>
-   </div>
-  </div>
- </div>
-</section>
+  <div id="content"></div>
+  <footer>
+    <b style="color:white">COSMOS</b> · The Universe Explorer<br>
+    An educational space exploration project.<br>
+    Designed and built by <b style="color:var(--cyan)">Ansh Kumar</b> · Keep exploring ✦
+  </footer>
 </main>
+</div>
 
-<footer class="footer">
- <strong>COSMOS</strong>
- <p>The Universe Explorer · An Educational Space Encyclopedia</p>
- <p>Designed and built by Ansh Kumar</p>
- <p>Educational content is simplified for general learning. Scientific understanding and mission records can be updated as research develops.</p>
- <p>© <span id="year"></span> COSMOS. Made for curious minds. ✦</p>
- <p><a href="#home" style="color:#c4b5fd">Back to the beginning ↑</a></p>
-</footer>
-
-<button class="backtop" id="backtop" aria-label="Back to top">↑</button>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal" id="modal">
  <div class="modal-box">
-  <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
-  <div class="card-tag" id="modalTag">SPACE EXPLORER</div>
-  <h2 id="modalTitle">Explore</h2>
-  <div id="modalContent"></div>
+  <div class="modal-head"><h2 id="modalTitle">COSMOS</h2><button class="close" onclick="closeModal()">✕</button></div>
+  <div id="modalBody"></div>
  </div>
 </div>
 
 <script>
-const planets=[
- {name:"Mercury",type:"rocky",order:"01",symbol:"☿",className:"mercury",distance:"57.9 million km",year:"88 Earth days",day:"58.6 Earth days",moons:"0",temp:"About 167°C average",desc:"Mercury is the smallest planet and the closest planet to the Sun. Its surface is covered with craters, much like Earth's Moon. Despite being closest to the Sun, it is not the hottest planet.",facts:["It has a very thin exosphere rather than a substantial atmosphere.","Its surface experiences extreme temperature changes.","A year on Mercury lasts only 88 Earth days."]},
- {name:"Venus",type:"rocky",order:"02",symbol:"♀",className:"venus",distance:"108.2 million km",year:"225 Earth days",day:"243 Earth days",moons:"0",temp:"About 465°C average",desc:"Venus is Earth's closest planetary neighbour in size. It has a dense atmosphere rich in carbon dioxide and clouds of sulfuric acid. A powerful greenhouse effect makes Venus the hottest planet.",facts:["Venus rotates in the opposite direction to most planets.","Its atmosphere creates crushing surface pressure.","A Venusian day is longer than its year."]},
- {name:"Earth",type:"rocky",order:"03",symbol:"🌍",className:"earth",distance:"149.6 million km",year:"365.25 days",day:"About 24 hours",moons:"1",temp:"About 15°C average",desc:"Earth is our home planet and the only world currently known to support life. Liquid water covers most of its surface, while its atmosphere helps regulate temperature and protects living things.",facts:["About 71% of its surface is covered by water.","Its magnetic field helps shield the planet from charged particles.","Earth has one natural satellite: the Moon."]},
- {name:"Mars",type:"rocky",order:"04",symbol:"♂",className:"mars",distance:"227.9 million km",year:"687 Earth days",day:"24 hours 37 minutes",moons:"2",temp:"About -65°C average",desc:"Mars is often called the Red Planet because iron minerals in its soil have oxidised, or rusted. It has enormous volcanoes, ancient river channels and polar ice caps.",facts:["Olympus Mons is the largest known volcano in the solar system.","Mars has two small moons: Phobos and Deimos.","Robotic rovers study its geology and search for signs of ancient habitability."]},
- {name:"Jupiter",type:"giant",order:"05",symbol:"♃",className:"jupiter",distance:"778.6 million km",year:"11.86 Earth years",day:"About 9.9 hours",moons:"Many known moons",temp:"About -110°C cloud tops",desc:"Jupiter is the largest planet in the solar system. It is a gas giant with colourful cloud bands and a famous enormous storm called the Great Red Spot.",facts:["The Great Red Spot is a giant storm that has lasted for centuries.","Jupiter has a powerful magnetic field.","Its moon Europa is a major target in the search for environments that could support life."]},
- {name:"Saturn",type:"giant",order:"06",symbol:"♄",className:"saturn",distance:"1.43 billion km",year:"29.45 Earth years",day:"About 10.7 hours",moons:"Many known moons",temp:"About -140°C cloud tops",desc:"Saturn is famous for its spectacular rings, made mainly of countless pieces of ice and rock. It is a gas giant with a low average density.",facts:["Its rings stretch far across space but are relatively thin.","Saturn's moon Titan has lakes and seas of liquid methane and ethane.","Saturn could float in water if a sufficiently large ocean existed."]},
- {name:"Uranus",type:"giant",order:"07",symbol:"⛢",className:"uranus",distance:"2.87 billion km",year:"84 Earth years",day:"About 17.2 hours",moons:"Many known moons",temp:"About -195°C cloud tops",desc:"Uranus is an ice giant with a blue-green appearance caused by methane in its atmosphere. It rotates on its side, giving it extreme seasonal patterns.",facts:["Its axial tilt is about 98 degrees.","It has faint rings.","Its atmosphere contains hydrogen, helium and methane."]},
- {name:"Neptune",type:"giant",order:"08",symbol:"♆",className:"neptune",distance:"4.5 billion km",year:"About 165 Earth years",day:"About 16 hours",moons:"Many known moons",temp:"About -200°C cloud tops",desc:"Neptune is the most distant recognised planet from the Sun. It is an ice giant with a deep blue appearance and some of the fastest winds measured in the solar system.",facts:["It was discovered through mathematical predictions and observation.","Its largest moon is Triton.","One orbit around the Sun takes about 165 Earth years."]}
+const pages = [
+["solar-system.html","🪐","3D Solar System","Explore the Sun and eight planets.","solar"],
+["nasa-explorer.html","🔭","NASA Explorer","Discover astronomy pictures and NASA content.","universe"],
+["missions.html","🚀","Mission Control","Explore famous space missions.","missions"],
+["space-news.html","📰","Space News","Explore space science news resources.","universe"],
+["quiz.html","🧠","Ultimate Quiz","Test your astronomy knowledge.","games"],
+["space-guide.html","📚","Space Guide","Learn about the universe.","learn"],
+["space-museum.html","🏛️","Space Museum","Explore objects and discoveries.","learn"],
+["space-gallery.html","📸","Space Gallery","Browse space images.","gallery"],
+["space-timeline.html","⏳","Space Timeline","Explore space history.","missions"],
+["space-facts.html","⭐","Space Facts","Discover amazing facts.","learn"],
+["space-weather.html","☀️","Space Weather","Learn about solar activity.","tools"],
+["planet-explorer.html","🪐","Planet Explorer","Explore all eight planets.","solar"],
+["mission-tracker.html","🛰️","Mission Tracker","Search famous missions.","missions"],
+["mars-explorer.html","🔴","Mars Explorer","Explore the red planet.","solar"],
+["exoplanet-explorer.html","🌍","Exoplanet Explorer","Discover planets beyond our solar system.","universe"],
+["moon-explorer.html","🌙","Moon Explorer","Explore Earth's Moon.","solar"],
+["constellation-explorer.html","✨","Constellation Explorer","Discover patterns in the night sky.","universe"],
+["rocket-explorer.html","🚀","Rocket Explorer","Learn about rocket science.","missions"],
+["space-station.html","🧑‍🚀","Space Station","Explore orbital laboratories.","missions"],
+["black-hole-explorer.html","🕳️","Black Hole Explorer","Discover black hole science.","universe"],
+["galaxy-explorer.html","🌌","Galaxy Explorer","Explore distant galaxies.","universe"],
+["telescope-explorer.html","🔭","Telescope Explorer","Discover space observatories.","tools"],
+["meteor-explorer.html","☄️","Meteor Explorer","Learn about meteors and showers.","universe"],
+["eclipse-explorer.html","🌘","Eclipse Explorer","Explore solar and lunar eclipses.","universe"],
+["nebula-explorer.html","🌠","Nebula Explorer","Discover clouds of gas and dust.","universe"],
+["astronaut-academy.html","👨‍🚀","Astronaut Academy","Learn about astronaut life.","learn"],
+["learning-center.html","🎓","Learning Centre","Study space science.","learn"],
+["space-science-lab.html","🔬","Space Science Lab","Try educational science demonstrations.","tools"],
+["space-challenges.html","🏆","Space Challenges","Test what you have learned.","games"],
+["cosmos-dashboard.html","🪐","COSMOS Dashboard","Open your feature dashboard.","tools"]
 ];
 
-const universe=[
- {title:"Galaxies",tag:"COSMIC CITIES",emoji:"🌌",image:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=800",desc:"Galaxies are enormous systems of stars, gas, dust and dark matter held together by gravity.",details:"The Milky Way is our home galaxy. It is a barred spiral galaxy containing hundreds of billions of stars. Galaxies appear in different shapes, including spiral, elliptical and irregular forms.",fact:"Light from distant galaxies can take billions of years to reach us."},
- {title:"Black Holes",tag:"EXTREME GRAVITY",emoji:"⚫",image:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=800",desc:"Black holes are regions of space where gravity is so strong that nothing, not even light, can escape from within the event horizon.",details:"Many black holes form when massive stars collapse. Supermassive black holes are found at the centres of many galaxies, including our Milky Way.",fact:"The boundary beyond which escape is impossible is called the event horizon."},
- {title:"Nebulae",tag:"STELLAR NURSERIES",emoji:"☁️",image:"https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=800",desc:"Nebulae are vast clouds of gas and dust in space. Some are places where new stars form.",details:"Nebulae can glow when their gas is energised by nearby stars. Others appear dark because dust blocks light from objects behind them.",fact:"The Orion Nebula is a nearby region of active star formation."},
- {title:"Stars",tag:"LIGHT IN THE DARK",emoji:"✨",image:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=800",desc:"Stars are enormous glowing spheres of hot plasma that produce energy through nuclear fusion.",details:"Stars form from clouds of gas and dust. Their mass determines much of their lifetime and how they evolve. The Sun is the star closest to Earth.",fact:"The colour of a star is related to its surface temperature."},
- {title:"Exoplanets",tag:"WORLDS BEYOND",emoji:"🪐",image:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800",desc:"Exoplanets are planets that orbit stars other than our Sun.",details:"Astronomers discover exoplanets using methods such as observing a star's slight dimming when a planet passes in front of it, or measuring a star's motion.",fact:"Thousands of exoplanets have been confirmed."},
- {title:"The Moon",tag:"EARTH'S COMPANION",emoji:"🌙",image:"https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800",desc:"The Moon is Earth's natural satellite and influences ocean tides through gravity.",details:"The Moon has a heavily cratered surface, mountains and ancient lava plains. Its phases occur because we see different portions of its sunlit half as it orbits Earth.",fact:"The Moon slowly moves away from Earth by a few centimetres each year."}
-];
+const groups = {
+ solar:["Our Solar System","Explore planets, moons and our cosmic neighbourhood.",["solar-system.html","planet-explorer.html","mars-explorer.html","moon-explorer.html"]],
+ universe:["The Universe","Discover galaxies, stars and the mysteries beyond our solar system.",["nasa-explorer.html","exoplanet-explorer.html","constellation-explorer.html","black-hole-explorer.html","galaxy-explorer.html","meteor-explorer.html","eclipse-explorer.html","nebula-explorer.html","space-news.html"]],
+ missions:["Space Missions","Explore humanity's journey into space.",["missions.html","mission-tracker.html","rocket-explorer.html","space-station.html","space-timeline.html"]],
+ learn:["Knowledge Hub","Build your understanding of astronomy step by step.",["space-guide.html","space-museum.html","space-facts.html","astronaut-academy.html","learning-center.html"]],
+ tools:["Space Tools","Explore useful astronomy tools and science activities.",["space-weather.html","telescope-explorer.html","space-science-lab.html","cosmos-dashboard.html"]],
+ games:["Games & Challenges","Put your space knowledge to the test.",["quiz.html","space-challenges.html"]],
+ gallery:["The Visual Universe","Explore space imagery and cosmic views.",["space-gallery.html"]]
+};
 
-const missions=[
- {year:"1957",name:"Sputnik 1",type:"FIRST SATELLITE",desc:"The Soviet Union launched Sputnik 1, the first artificial satellite to orbit Earth."},
- {year:"1961",name:"Vostok 1",type:"FIRST HUMAN IN SPACE",desc:"Yuri Gagarin became the first human to travel into space and orbit Earth."},
- {year:"1969",name:"Apollo 11",type:"MOON LANDING",desc:"Neil Armstrong and Buzz Aldrin walked on the Moon while Michael Collins orbited above."},
- {year:"1977",name:"Voyager 1 & 2",type:"DEEP SPACE",desc:"NASA launched two spacecraft that explored the outer planets and continue into interstellar space."},
- {year:"1990",name:"Hubble Space Telescope",type:"SPACE OBSERVATORY",desc:"Hubble began observing the universe from orbit, producing remarkable scientific discoveries."},
- {year:"1998",name:"International Space Station",type:"ORBITAL LABORATORY",desc:"The first components of the ISS were launched, beginning a long-running international research station."},
- {year:"2012",name:"Curiosity Rover",type:"MARS EXPLORATION",desc:"NASA's Curiosity rover landed on Mars to investigate its climate, geology and past habitability."},
- {year:"2021",name:"James Webb Space Telescope",type:"DEEP UNIVERSE",desc:"JWST launched to study the early universe, galaxies, stars and the atmospheres of exoplanets."}
-];
-
-const articles=[
- {title:"How Does Gravity Work?",tag:"PHYSICS",emoji:"🌀",desc:"Gravity is the attractive interaction between objects with mass and energy. It keeps planets in orbit around stars and holds galaxies together.",detail:"Newton described gravity as a force between masses. Einstein's general theory of relativity explains gravity as the curvature of spacetime caused by mass and energy. Both descriptions are useful in different situations.",fact:"The Moon stays in orbit because it is continually falling around Earth rather than straight into it."},
- {title:"What Is a Light-Year?",tag:"DISTANCE",emoji:"💡",desc:"A light-year is a unit of distance, not time. It is the distance light travels through a vacuum in one year: about 9.46 trillion kilometres.",detail:"Astronomers use light-years because distances between stars and galaxies are enormous. When we observe a distant object, we see light that left it in the past.",fact:"Sunlight takes about 8 minutes and 20 seconds to reach Earth."},
- {title:"How Do Stars Form?",tag:"STELLAR SCIENCE",emoji:"⭐",desc:"Stars form inside cold, dense clouds of gas and dust called molecular clouds. Gravity causes parts of these clouds to collapse.",detail:"As material gathers, the centre becomes hotter and denser, forming a protostar. When the core becomes hot enough for hydrogen fusion, a star begins its main-sequence life.",fact:"The Sun formed about 4.6 billion years ago."},
- {title:"Why Is Space Dark?",tag:"COSMOLOGY",emoji:"🌑",desc:"Space looks dark because there is no atmosphere to scatter sunlight across the sky in the way Earth's atmosphere does.",detail:"The night sky also raises a deeper question known as Olbers' paradox. The universe has a finite age and is expanding, so not every direction ends at a visible star.",fact:"Astronauts see a dark sky even when the Sun is shining."},
- {title:"What Are Asteroids?",tag:"SMALL BODIES",emoji:"☄️",desc:"Asteroids are rocky objects that orbit the Sun. Most of the solar system's known asteroids are found in the main asteroid belt between Mars and Jupiter.",detail:"Asteroids are leftovers from the formation of the solar system. Studying them helps scientists understand the material from which planets formed.",fact:"Ceres, located in the asteroid belt, is classified as a dwarf planet."},
- {title:"What Is Dark Matter?",tag:"MYSTERIES",emoji:"🔭",desc:"Dark matter is a form of matter inferred from its gravitational effects. It does not emit, absorb or reflect light in ways that ordinary telescopes can detect.",detail:"Evidence for dark matter comes from galaxy rotation, gravitational lensing and the large-scale structure of the universe. Its exact nature remains unknown.",fact:"Dark matter is different from dark energy, which is associated with the accelerated expansion of the universe."}
-];
-
-const timeline=[
- ["1543","Heliocentric model","Nicolaus Copernicus published a work placing the Sun near the centre of the planetary system."],
- ["1609","Galileo's observations","Galileo used a telescope to observe the Moon, Jupiter's moons and other celestial features."],
- ["1687","Newton's Principia","Isaac Newton published laws of motion and universal gravitation."],
- ["1957","Sputnik 1","The first artificial satellite entered Earth orbit."],
- ["1969","Apollo 11","Humans first walked on the Moon."],
- ["1990","Hubble launched","The Hubble Space Telescope began its scientific mission."],
- ["2015","New Horizons at Pluto","NASA's spacecraft made the first close flyby of Pluto."],
- ["2021","James Webb launched","The James Webb Space Telescope began its journey to study the universe."]
-];
-
-const gallery=[
- ["Earth from space","https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=900"],
- ["Starry sky","https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=900"],
- ["Cosmic nebula","https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900"],
- ["The Moon","https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900"],
- ["Deep space","https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900"],
- ["Galaxy view","https://images.unsplash.com/photo-1464802686167-b939a6910659?w=900"]
-];
-
-const quiz=[
- {q:"Which planet is the largest in our solar system?",a:["Earth","Jupiter","Saturn","Neptune"],c:1,e:"Jupiter is the largest planet in our solar system."},
- {q:"Which planet is known as the Red Planet?",a:["Venus","Mercury","Mars","Uranus"],c:2,e:"Iron-rich minerals on Mars give its surface a reddish appearance."},
- {q:"What is the name of our galaxy?",a:["Andromeda","Whirlpool","Milky Way","Sombrero"],c:2,e:"Our solar system is located in the Milky Way galaxy."},
- {q:"Which planet has the most famous ring system?",a:["Saturn","Mars","Earth","Mercury"],c:0,e:"Saturn's bright rings are made mainly of ice and rocky particles."},
- {q:"What is the closest star to Earth?",a:["Sirius","Polaris","Proxima Centauri","The Sun"],c:3,e:"The Sun is the star at the centre of our solar system."},
- {q:"What does a light-year measure?",a:["Time","Distance","Brightness","Temperature"],c:1,e:"A light-year measures how far light travels in one year."},
- {q:"Which planet rotates on its side?",a:["Jupiter","Venus","Uranus","Mars"],c:2,e:"Uranus has an axial tilt of about 98 degrees."},
- {q:"What is the boundary of a black hole called?",a:["Core line","Event horizon","Solar edge","Dark ring"],c:1,e:"The event horizon marks the boundary beyond which escape is impossible."},
- {q:"Which spacecraft first carried humans to the Moon's surface?",a:["Apollo 11","Voyager 1","Sputnik 1","Hubble"],c:0,e:"Apollo 11 landed astronauts on the Moon in July 1969."},
- {q:"What is the Sun mainly made of?",a:["Oxygen and carbon","Iron and rock","Hydrogen and helium","Nitrogen and water"],c:2,e:"The Sun is made mostly of hydrogen and helium."}
-];
-
-function planetCard(p){
- return `<article class="card planet-card" data-type="${p.type}" data-name="${p.name.toLowerCase()}">
-  <div class="planet-symbol"><div class="planet-orb ${p.className}"></div></div>
-  <div class="card-body">
-   <span class="card-tag">PLANET ${p.order} · ${p.type.toUpperCase()}</span>
-   <h3>${p.symbol} ${p.name}</h3>
-   <p>${p.desc.slice(0,115)}...</p>
-   <button class="learn-btn" onclick="openPlanet('${p.name}')">Explore planet →</button>
-  </div>
+function card(p){
+ return `<article class="card">
+  <div class="card-icon">${p[1]}</div><h3>${p[2]}</h3><p>${p[3]}</p>
+  <button class="open-link" onclick="location.href='pages/${p[0]}'">Explore →</button>
  </article>`;
 }
-function renderPlanets(list=planets){
- document.getElementById("planetGrid").innerHTML=list.length?list.map(planetCard).join(""):'<div class="empty">No planets found. Try another search.</div>';
+function groupCards(key){
+ const ids=groups[key][2];
+ return pages.filter(p=>ids.includes(p[0])).map(card).join("");
 }
-function filterPlanets(){
- const term=document.getElementById("planetSearch").value.toLowerCase().trim();
- const active=document.querySelector("#planetFilters .active").dataset.filter;
- renderPlanets(planets.filter(p=>(active==="all"||p.type===active)&&p.name.toLowerCase().includes(term)));
-}
-document.getElementById("planetSearch").addEventListener("input",filterPlanets);
-document.querySelectorAll("#planetFilters .filter").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll("#planetFilters .filter").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");filterPlanets();
-}));
-function openPlanet(name){
- const p=planets.find(x=>x.name===name);if(!p)return;
- showModal(p.name,p.type.toUpperCase()+" PLANET",`
- <p>${p.desc}</p>
- <h3>Planet facts</h3>
- <ul>
- <li><b>Distance from Sun:</b> ${p.distance}</li>
- <li><b>Orbital period:</b> ${p.year}</li>
- <li><b>Rotation period:</b> ${p.day}</li>
- <li><b>Known moons:</b> ${p.moons}</li>
- <li><b>Temperature:</b> ${p.temp}</li>
- </ul>
- <h3>Did you know?</h3><ul>${p.facts.map(x=>`<li>${x}</li>`).join("")}</ul>
- `);
-}
-function openInfo(id){
- if(id==="sun")showModal("The Sun","OUR HOME STAR",`
- <p>The Sun is a nearly spherical ball of hot plasma at the centre of the solar system. Its gravity keeps planets, dwarf planets, asteroids and comets in orbit.</p>
- <h3>Key facts</h3>
- <ul><li>Age: about 4.6 billion years.</li><li>Type: G-type main-sequence star.</li><li>Composition: mostly hydrogen and helium.</li><li>Energy source: nuclear fusion in its core.</li><li>Light travel time to Earth: about 8 minutes 20 seconds.</li></ul>
- <p>Without the Sun's energy, Earth would be a very different and much colder world.</p>`);
-}
-function renderUniverse(){
- document.getElementById("universeGrid").innerHTML=universe.map((x,i)=>`
- <article class="card">
- <div class="card-image"><img src="${x.image}" alt="${x.title}" loading="lazy"></div>
- <div class="card-body"><span class="card-tag">${x.tag}</span><h3>${x.emoji} ${x.title}</h3>
- <p>${x.desc}</p><button class="learn-btn" onclick="openUniverse(${i})">Discover more →</button></div></article>`).join("");
-}
-function openUniverse(i){
- const x=universe[i];
- showModal(x.title,x.tag,`<p>${x.desc}</p><p>${x.details}</p><div class="fact-box">✦ ${x.fact}</div>`);
-}
-function renderMissions(){
- document.getElementById("missionList").innerHTML=missions.map(m=>`
- <div class="mission"><div class="mission-year">${m.year}</div><div><h3>${m.name}</h3><p>${m.desc}</p></div><span class="mission-type">${m.type}</span></div>`).join("");
-}
-function renderArticles(){
- document.getElementById("articleGrid").innerHTML=articles.map((a,i)=>`
- <article class="card article"><span class="card-tag">${a.tag}</span><h3>${a.emoji} ${a.title}</h3><p>${a.desc}</p>
- <div class="fact-box">${a.fact}</div><button class="learn-btn" onclick="openArticle(${i})">Read explanation →</button></article>`).join("");
-}
-function openArticle(i){
- const a=articles[i];showModal(a.title,a.tag,`<p>${a.desc}</p><h3>Explore the science</h3><p>${a.detail}</p><div class="fact-box">✦ ${a.fact}</div>`);
-}
-function renderTimeline(){
- document.getElementById("timelineList").innerHTML=timeline.map(t=>`
- <div class="timeline-item"><strong>${t[0]}</strong><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join("");
-}
-function renderGallery(){
- document.getElementById("galleryGrid").innerHTML=gallery.map((g,i)=>`
- <div class="gallery-item" onclick="openGallery(${i})"><img src="${g[1]}" alt="${g[0]}" loading="lazy"></div>`).join("");
-}
-function openGallery(i){
- const g=gallery[i];showModal(g[0],"SPACE GALLERY",`<img src="${g[1]}" alt="${g[0]}" style="width:100%;border-radius:12px;margin-top:10px"><p>${g[0]} — an image in the COSMOS visual gallery.</p>`);
-}
-function showModal(title,tag,content){
- document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalTag").textContent=tag;
- document.getElementById("modalContent").innerHTML=content;
- document.getElementById("modal").classList.add("show");
- document.body.style.overflow="hidden";
-}
-function closeModal(){
- document.getElementById("modal").classList.remove("show");
- document.body.style.overflow="";
-}
-document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-
-let qIndex=0,score=0,answered=false;
-function renderQuestion(){
- const q=quiz[qIndex];answered=false;
- document.getElementById("quizCounter").textContent=`Question ${qIndex+1} of ${quiz.length}`;
- document.getElementById("quizProgress").style.width=(qIndex/quiz.length*100)+"%";
- document.getElementById("quizQuestion").textContent=q.q;
- document.getElementById("quizFeedback").textContent="";
- document.getElementById("quizNext").style.display="none";
- document.getElementById("quizOptions").innerHTML=q.a.map((a,i)=>`
- <button class="quiz-option" onclick="answerQuestion(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join("");
-}
-function answerQuestion(choice){
- if(answered)return;answered=true;
- const q=quiz[qIndex];
- const options=[...document.querySelectorAll(".quiz-option")];
- options.forEach((b,i)=>{
-  b.disabled=true;
-  if(i===q.c)b.classList.add("correct");
-  else if(i===choice)b.classList.add("wrong");
- });
- if(choice===q.c){score++;document.getElementById("quizFeedback").textContent="✓ Correct! "+q.e;}
- else document.getElementById("quizFeedback").textContent="Not quite. "+q.e;
- document.getElementById("quizNext").style.display="inline-flex";
- document.getElementById("quizNext").textContent=qIndex===quiz.length-1?"See my result →":"Next question →";
-}
-function nextQuestion(){
- if(!answered)return;
- if(qIndex<quiz.length-1){qIndex++;renderQuestion();}
- else{
-  const old=Number(localStorage.getItem("cosmosBest")||0);
-  if(score>old)localStorage.setItem("cosmosBest",score);
-  document.getElementById("quizOptions").innerHTML="";
-  document.getElementById("quizQuestion").textContent="Mission complete!";
-  document.getElementById("quizFeedback").textContent="";
-  document.getElementById("quizProgress").style.width="100%";
-  document.getElementById("quizNext").style.display="none";
-  document.getElementById("quizResult").style.display="block";
-  document.getElementById("quizResult").innerHTML=`
-   <div class="fact-box" style="margin-top:20px">
-   <h2 style="font:700 30px Orbitron;color:#c4b5fd">${score}/${quiz.length}</h2>
-   <p>You completed the COSMOS Space Quiz!</p>
-   <p>Best score on this device: ${Math.max(score,old)}/${quiz.length}</p>
-   </div><button class="btn" onclick="restartQuiz()" style="margin-top:15px">↻ Try again</button>`;
- }
-}
-function restartQuiz(){
- qIndex=0;score=0;
- document.getElementById("quizResult").style.display="none";
- renderQuestion();
-}
-document.getElementById("year").textContent=new Date().getFullYear();
-document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("navLinks").classList.toggle("open"));
-document.querySelectorAll(".nav-links a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navLinks").classList.remove("open")));
-document.getElementById("themeBtn").addEventListener("click",()=>{
- document.body.classList.toggle("light");
- localStorage.setItem("cosmosTheme",document.body.classList.contains("light")?"light":"dark");
-});
-if(localStorage.getItem("cosmosTheme")==="light")document.body.classList.add("light");
-document.getElementById("searchBtn").addEventListener("click",()=>{
- document.getElementById("planetSearch").focus();
- document.getElementById("solar").scrollIntoView({behavior:"smooth"});
-});
-const backtop=document.getElementById("backtop");
-window.addEventListener("scroll",()=>backtop.classList.toggle("show",window.scrollY>450));
-backtop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
-
-/* Animated star field */
-const canvas=document.getElementById("stars"),ctx=canvas.getContext("2d");
-let stars=[];
-function resizeStars(){
- canvas.width=innerWidth*devicePixelRatio;
- canvas.height=innerHeight*devicePixelRatio;
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
- stars=Array.from({length:Math.min(180,Math.floor(innerWidth/5))},()=>({
-  x:Math.random()*innerWidth,y:Math.random()*innerHeight,
-  r:Math.random()*1.4+.2,a:Math.random(),s:Math.random()*.012+.002
- }));
-}
-function animateStars(){
- ctx.clearRect(0,0,innerWidth,innerHeight);
- stars.forEach(s=>{
-  s.a+=s.s;if(s.a>1||s.a<0)s.s*=-1;
-  ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-  ctx.fillStyle=`rgba(210,220,255,${Math.max(.12,Math.min(1,s.a))})`;ctx.fill();
- });
- requestAnimationFrame(animateStars);
-}
-window.addEventListener("resize",resizeStars);
-resizeStars();animateStars();
-
-renderPlanets();
-renderUniverse();
-renderMissions();
-renderArticles();
-renderTimeline();
-renderGallery();
-renderQuestion();
-</script>
-
-<!-- COSMOS 2.0 - EXPLORE MORE -->
-<section id="cosmos-explore-more" style="
-  padding:70px 20px;
-  text-align:center;
-  background:linear-gradient(135deg,#10102d,#17113b);
-  color:white;
-">
-  <h2 style="font-size:35px;">Explore More of the Universe</h2>
-  <p>One universe. Endless discoveries.</p>
-
-  <div style="
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-    gap:20px;
-    max-width:1050px;
-    margin:35px auto;
-  ">
-    <a href="pages/solar-system.html" class="cosmos-feature">
-      <span>🪐</span>
-      <h3>Solar System</h3>
-      <p>Explore the eight planets.</p>
-    </a>
-
-    <a href="pages/nasa-explorer.html" class="cosmos-feature">
-      <span>🔭</span>
-      <h3>NASA Explorer</h3>
-      <p>Discover astronomy pictures.</p>
-    </a>
-
-    <a href="pages/missions.html" class="cosmos-feature">
-      <span>🚀</span>
-      <h3>Mission Control</h3>
-      <p>Explore space missions.</p>
-    </a>
-
-    <a href="pages/space-facts.html" class="cosmos-feature">
-  <span>💡</span>
-  <h3>Space Facts</h3>
-  <p>Discover amazing facts about the universe.</p>
-    </a>
-
-    <a href="pages/planet-explorer.html" class="cosmos-feature">
-  <span>🪐</span>
-  <h3>Planet Explorer</h3>
-  <p>Explore all eight planets.</p>
-    </a>
-
-    <a href="pages/space-gallery.html" class="cosmos-feature">
-  <span>📸</span>
-  <h3>Space Gallery</h3>
-  <p>Explore amazing NASA space photographs.</p>
-</a>
-
-    <a href="pages/space-news.html" class="cosmos-feature">
-      <span>🌌</span>
-      <h3>Space News</h3>
-      <p>Discover space science.</p>
-    </a>
-
-    <a href="pages/space-weather.html" class="cosmos-feature">
-  <span>☀️</span>
-  <h3>Space Weather</h3>
-  <p>Explore solar activity and auroras.</p>
-    </a>
-
-    <a href="pages/space-timeline.html" class="cosmos-feature">
-  <span>⏳</span>
-  <h3>Space Timeline</h3>
-  <p>Travel through the history of space exploration.</p>
-    </a>
-
-    <a href="pages/quiz.html" class="cosmos-feature">
-      <span>🧠</span>
-      <h3>Ultimate Quiz</h3>
-      <p>Test your space knowledge.</p>
-    </a>
+function home(){
+ return `<section class="hero">
+  <div class="eyebrow">✦ YOUR JOURNEY BEYOND EARTH</div>
+  <h1>COSMOS</h1><h2 style="margin:0;font-weight:400">The Universe Explorer</h2>
+  <p>From the planets of our solar system to distant galaxies, discover the wonders, mysteries and science of the universe. Your journey through space starts here.</p>
+  <div class="hero-actions">
+   <button class="primary" onclick="show('solar')">🚀 Explore the Universe</button>
+   <button class="secondary" onclick="show('learn')">✦ Discover Space</button>
   </div>
-
-  <p style="color:#aaa;">COSMOS • Built by Ansh Kumar</p>
-</section>
-
-<style>
-#cosmos-explore-more .cosmos-feature {
-  display:block;
-  padding:25px;
-  color:white;
-  text-decoration:none;
-  background:#ffffff10;
-  border:1px solid #ffffff25;
-  border-radius:18px;
-  transition:transform .25s,background .25s;
-}
-#cosmos-explore-more .cosmos-feature:hover {
-  transform:translateY(-6px);
-  background:#ffffff20;
-}
-#cosmos-explore-more .cosmos-feature span {
-  font-size:38px;
-}
-#cosmos-explore-more .cosmos-feature p {
-  color:#c5c5df;
-}
-</style>
-<!-- END COSMOS 2.0 -->
-
-  
-<!-- COSMOS COMPLETE EXPLORATION HUB -->
-<section class="cosmos-hub">
-  <style>
-    .cosmos-hub {
-      padding: 45px 20px;
-      background: #071426;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-    .cosmos-hub h2 {
-      text-align: center;
-      font-size: 32px;
-      margin-bottom: 10px;
-    }
-    .cosmos-hub .hub-intro {
-      text-align: center;
-      color: #b8cce5;
-      margin-bottom: 28px;
-    }
-    .cosmos-hub .hub-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-      gap: 15px;
-      max-width: 1150px;
-      margin: auto;
-    }
-    .cosmos-hub .hub-card {
-      display: block;
-      background: #10243d;
-      border: 1px solid #294967;
-      border-radius: 14px;
-      padding: 19px;
-      color: white;
-      text-decoration: none;
-      transition: .2s;
-    }
-    .cosmos-hub .hub-card:hover {
-      transform: translateY(-4px);
-      border-color: #68d5ff;
-      background: #173454;
-    }
-    .cosmos-hub .hub-card h3 {
-      color: #68d5ff;
-      margin: 0 0 8px;
-    }
-    .cosmos-hub .hub-card p {
-      color: #c0d0e2;
-      margin: 0;
-      font-size: 14px;
-    }
-  </style>
-
-  <h2>🚀 Explore COSMOS</h2>
-  <p class="hub-intro">
-    Discover planets, galaxies, missions and the mysteries of space.
-  </p>
-
-  <div class="hub-grid">
-
-    <a class="hub-card" href="pages/solar-system.html">
-      <h3>🌌 3D Solar System</h3><p>Explore the planets in 3D.</p>
-    </a>
-    <a class="hub-card" href="pages/nasa-explorer.html">
-      <h3>🔭 NASA Explorer</h3><p>Discover NASA astronomy content.</p>
-    </a>
-    <a class="hub-card" href="pages/missions.html">
-      <h3>🚀 Space Missions</h3><p>Explore famous space missions.</p>
-    </a>
-    <a class="hub-card" href="pages/space-news.html">
-      <h3>📰 Space News</h3><p>Explore space news resources.</p>
-    </a>
-    <a class="hub-card" href="pages/quiz.html">
-      <h3>🧠 Space Quiz</h3><p>Test your astronomy knowledge.</p>
-    </a>
-    <a class="hub-card" href="pages/space-guide.html">
-      <h3>📚 Space Guide</h3><p>Learn about the universe.</p>
-    </a>
-    <a class="hub-card" href="pages/space-museum.html">
-      <h3>🏛️ Space Museum</h3><p>Explore space discoveries.</p>
-    </a>
-    <a class="hub-card" href="pages/space-gallery.html">
-      <h3>🖼️ Space Gallery</h3><p>Browse space images.</p>
-    </a>
-    <a class="hub-card" href="pages/space-timeline.html">
-      <h3>⏳ Space Timeline</h3><p>Explore space history.</p>
-    </a>
-    <a class="hub-card" href="pages/space-facts.html">
-      <h3>⭐ Space Facts</h3><p>Discover interesting facts.</p>
-    </a>
-    <a class="hub-card" href="pages/space-weather.html">
-      <h3>☀️ Space Weather</h3><p>Learn about solar activity.</p>
-    </a>
-    <a class="hub-card" href="pages/planet-explorer.html">
-      <h3>🪐 Planet Explorer</h3><p>Explore all eight planets.</p>
-    </a>
-    <a class="hub-card" href="pages/mission-tracker.html">
-      <h3>🛰️ Mission Tracker</h3><p>Search famous missions.</p>
-    </a>
-    <a class="hub-card" href="pages/mars-explorer.html">
-      <h3>🔴 Mars Explorer</h3><p>Explore the red planet.</p>
-    </a>
-    <a class="hub-card" href="pages/exoplanet-explorer.html">
-      <h3>🪐 Exoplanet Explorer</h3><p>Discover distant planets.</p>
-    </a>
-    <a class="hub-card" href="pages/moon-explorer.html">
-      <h3>🌙 Moon Explorer</h3><p>Explore Earth's Moon.</p>
-    </a>
-    <a class="hub-card" href="pages/constellation-explorer.html">
-      <h3>✨ Constellations</h3><p>Discover patterns in the sky.</p>
-    </a>
-    <a class="hub-card" href="pages/rocket-explorer.html">
-      <h3>🚀 Rocket Explorer</h3><p>Learn rocket science.</p>
-    </a>
-    <a class="hub-card" href="pages/space-station.html">
-      <h3>🧑‍🚀 Space Station</h3><p>Explore orbital laboratories.</p>
-    </a>
-    <a class="hub-card" href="pages/black-hole-explorer.html">
-      <h3>🕳️ Black Hole Explorer</h3><p>Discover black hole science.</p>
-    </a>
-    <a class="hub-card" href="pages/galaxy-explorer.html">
-      <h3>🌌 Galaxy Explorer</h3><p>Explore distant galaxies.</p>
-    </a>
-    <a class="hub-card" href="pages/telescope-explorer.html">
-      <h3>🔭 Telescope Explorer</h3><p>Discover space observatories.</p>
-    </a>
-    <a class="hub-card" href="pages/meteor-explorer.html">
-      <h3>☄️ Meteor Explorer</h3><p>Learn about meteor showers.</p>
-    </a>
-    <a class="hub-card" href="pages/eclipse-explorer.html">
-      <h3>🌘 Eclipse Explorer</h3><p>Explore solar and lunar eclipses.</p>
-    </a>
-    <a class="hub-card" href="pages/nebula-explorer.html">
-      <h3>🌠 Nebula Explorer</h3><p>Discover clouds of gas and dust.</p>
-    </a>
-    <a class="hub-card" href="pages/astronaut-academy.html">
-      <h3>👨‍🚀 Astronaut Academy</h3><p>Learn about astronaut life.</p>
-    </a>
-    <a class="hub-card" href="pages/learning-center.html">
-      <h3>🎓 Learning Center</h3><p>Study space science.</p>
-    </a>
-    <a class="hub-card" href="pages/space-science-lab.html">
-      <h3>🔬 Space Science Lab</h3><p>Try safe science demonstrations.</p>
-    </a>
-    <a class="hub-card" href="pages/space-challenges.html">
-      <h3>🏆 Space Challenges</h3><p>Test what you have learned.</p>
-    </a>
-    <a class="hub-card" href="pages/cosmos-dashboard.html">
-      <h3>🪐 COSMOS Dashboard</h3><p>Open your feature dashboard.</p>
-    </a>
-
-  </div>
-</section>
-<!-- END COSMOS EXPLORATION HUB -->
-
-  
-<!-- COSMOS COSMIC RUNNER GAME -->
-<style>
-#cosmic-game-launch {
-  position:fixed;top:15px;right:15px;z-index:99990;
-  border:1px solid #5ee7ff;border-radius:30px;
-  background:linear-gradient(135deg,#123b75,#087eae);
-  color:white;padding:12px 17px;font-weight:bold;
-  cursor:pointer;box-shadow:0 0 18px #00bfff66;
-}
-#cosmic-game-overlay {
-  display:none;position:fixed;inset:0;z-index:99999;
-  background:#020617f5;color:white;
-  font-family:Arial,sans-serif;overflow:auto;
-  padding:18px;box-sizing:border-box;
-}
-#cosmic-game-overlay.open {display:block}
-#cosmic-game-panel {
-  max-width:850px;margin:15px auto;
-  background:linear-gradient(145deg,#101d3b,#071326);
-  border:1px solid #315b91;border-radius:20px;
-  padding:18px;box-shadow:0 0 35px #0284c755;
-}
-#cosmic-game-panel h2 {text-align:center;color:#67e8f9}
-#cosmic-game-close {
-  float:right;background:#7f1d1d;color:white;
-  border:0;border-radius:10px;padding:9px 13px;cursor:pointer;
-}
-#cosmic-game-stats {
-  display:flex;justify-content:space-around;gap:10px;
-  flex-wrap:wrap;margin:15px 0;font-weight:bold;
-}
-#cosmic-game-canvas {
-  display:block;width:100%;height:auto;
-  aspect-ratio:16/9;background:#030817;
-  border:1px solid #2563a5;border-radius:12px;
-  touch-action:none;
-}
-#cosmic-game-controls {
-  display:flex;justify-content:center;gap:10px;
-  flex-wrap:wrap;margin:15px 0;
-}
-#cosmic-game-panel button {
-  padding:11px 16px;border-radius:10px;
-  border:1px solid #38bdf8;background:#12345a;
-  color:white;font-weight:bold;cursor:pointer;
-}
-#cosmic-game-panel button:hover {background:#075985}
-#cosmic-game-message {
-  text-align:center;color:#a5f3fc;min-height:24px;
-}
-#cosmic-game-help {
-  text-align:center;color:#cbd5e1;font-size:13px;
-}
-#cosmic-game-touch {
-  display:flex;justify-content:center;gap:25px;margin:10px;
-}
-#cosmic-game-touch button {font-size:22px;min-width:75px}
-</style>
-
-<button id="cosmic-game-launch" type="button">
-  🎮 Play Cosmic Runner
-</button>
-
-<div id="cosmic-game-overlay" aria-hidden="true">
-  <div id="cosmic-game-panel">
-    <button id="cosmic-game-close" type="button">✕ Close</button>
-    <h2>🚀 COSMIC RUNNER</h2>
-    <p style="text-align:center;color:#cbd5e1">
-      Navigate the asteroid field. Collect energy. Reach new levels!
-    </p>
-
-    <div id="cosmic-game-stats">
-      <span>⭐ Score: <span id="cg-score">0</span></span>
-      <span>💎 Energy: <span id="cg-energy">0</span></span>
-      <span>❤️ Lives: <span id="cg-lives">3</span></span>
-      <span>🌌 Level: <span id="cg-level">1</span></span>
-    </div>
-
-    <canvas id="cosmic-game-canvas"
-      width="800" height="450"
-      aria-label="Space navigation game"></canvas>
-
-    <div id="cosmic-game-message">
-      Press Start Mission to begin!
-    </div>
-
-    <div id="cosmic-game-controls">
-      <button id="cg-start" type="button">▶ Start Mission</button>
-      <button id="cg-pause" type="button">Ⅱ Pause</button>
-      <button id="cg-restart" type="button">↻ Restart</button>
-    </div>
-
-    <div id="cosmic-game-touch">
-      <button id="cg-left" type="button">⬅</button>
-      <button id="cg-right" type="button">➡</button>
-    </div>
-
-    <p id="cosmic-game-help">
-      Desktop: Arrow keys or A / D to steer.<br>
-      Mobile: Hold the left or right buttons, or drag on the game screen.<br>
-      Collect blue energy crystals and avoid the asteroids.
-    </p>
-    <p style="text-align:center;color:#67e8f9">
-      Best score: <strong id="cg-best">0</strong>
-    </p>
-  </div>
-</div>
-
-<script>
-(() => {
-  const overlay = document.getElementById("cosmic-game-overlay");
-  const canvas = document.getElementById("cosmic-game-canvas");
-  const ctx = canvas.getContext("2d");
-  const $ = id => document.getElementById(id);
-
-  const W = canvas.width, H = canvas.height;
-  let running = false, paused = false, gameOver = false;
-  let animation = 0, lastTime = 0, elapsed = 0;
-  let score = 0, energy = 0, lives = 3, level = 1;
-  let player, obstacles, crystals, stars;
-  let keys = {left:false,right:false};
-  let best = 0;
-
-  try {
-    best = Number(localStorage.getItem("cosmosRunnerBest")) || 0;
-  } catch(e) {}
-  $("cg-best").textContent = best;
-
-  function reset() {
-    score = 0; energy = 0; lives = 3; level = 1;
-    elapsed = 0; gameOver = false; paused = false;
-    player = {x:W/2,y:H-65,w:30,h:38};
-    obstacles = [];
-    crystals = [];
-    stars = Array.from({length:95}, () => ({
-      x:Math.random()*W,
-      y:Math.random()*H,
-      r:Math.random()*1.7+.4,
-      speed:Math.random()*35+15
-    }));
-    updateStats();
-    $("cosmic-game-message").textContent = "Mission ready. Good luck, pilot!";
-    draw();
-  }
-
-  function updateStats() {
-    $("cg-score").textContent = score;
-    $("cg-energy").textContent = energy;
-    $("cg-lives").textContent = lives;
-    $("cg-level").textContent = level;
-    $("cg-best").textContent = best;
-  }
-
-  function start() {
-    if (running && !paused) return;
-    if (gameOver) reset();
-    running = true;
-    paused = false;
-    lastTime = performance.now();
-    $("cosmic-game-message").textContent = "Mission in progress!";
-    cancelAnimationFrame(animation);
-    animation = requestAnimationFrame(loop);
-  }
-
-  function pause() {
-    if (!running) return;
-    paused = !paused;
-    if (paused) {
-      cancelAnimationFrame(animation);
-      $("cosmic-game-message").textContent = "Mission paused.";
-      draw();
-    } else {
-      lastTime = performance.now();
-      $("cosmic-game-message").textContent = "Mission resumed!";
-      animation = requestAnimationFrame(loop);
-    }
-  }
-
-  function endGame() {
-    running = false;
-    gameOver = true;
-    cancelAnimationFrame(animation);
-    if (score > best) {
-      best = score;
-      try { localStorage.setItem("cosmosRunnerBest",best); } catch(e) {}
-    }
-    updateStats();
-    $("cosmic-game-message").textContent =
-      "Mission complete! Final score: " + score + ". Press Restart Mission to try again.";
-    draw();
-  }
-
-  function spawn() {
-    const size = 17 + Math.random()*19;
-    obstacles.push({
-      x:Math.random()*(W-size*2)+size,
-      y:-size,
-      r:size,
-      speed:115 + level*22 + Math.random()*65,
-      spin:Math.random()*6
-    });
-  }
-
-  function spawnCrystal() {
-    crystals.push({
-      x:30+Math.random()*(W-60),
-      y:-20,
-      r:10,
-      speed:125+level*12
-    });
-  }
-
-  function hit(a,b) {
-    const dx = a.x-b.x, dy = a.y-b.y;
-    return Math.hypot(dx,dy) < (a.r || 18)+12;
-  }
-
-  function update(dt) {
-    elapsed += dt;
-    level = Math.min(10,1+Math.floor(score/180));
-    score += Math.floor(dt*10);
-
-    const speed = 260;
-    if (keys.left) player.x -= speed*dt;
-    if (keys.right) player.x += speed*dt;
-    player.x = Math.max(22,Math.min(W-22,player.x));
-
-    stars.forEach(s => {
-      s.y += s.speed*dt;
-      if (s.y>H) {s.y=0;s.x=Math.random()*W;}
-    });
-
-    if (Math.random() < dt*(.85+level*.16)) spawn();
-    if (Math.random() < dt*.45) spawnCrystal();
-
-    obstacles.forEach(o => {
-      o.y += o.speed*dt;
-      o.spin += dt;
-      if (!o.passed && hit(player,o)) {
-        o.passed = true;
-        lives--;
-        updateStats();
-        if (lives<=0) endGame();
-      }
-    });
-
-    crystals.forEach(c => {
-      c.y += c.speed*dt;
-      if (!c.collected && Math.hypot(player.x-c.x,player.y-c.y)<28) {
-        c.collected = true;
-        energy++;
-        score += 50;
-        updateStats();
-      }
-    });
-
-    obstacles = obstacles.filter(o=>o.y<H+40);
-    crystals = crystals.filter(c=>c.y<H+30&&!c.collected);
-
-    if (Math.floor(elapsed)%1===0) updateStats();
-  }
-
-  function drawShip() {
-    ctx.save();
-    ctx.translate(player.x,player.y);
-    ctx.fillStyle="#38bdf8";
-    ctx.beginPath();
-    ctx.moveTo(0,-22);
-    ctx.lineTo(19,17);
-    ctx.lineTo(0,10);
-    ctx.lineTo(-19,17);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle="#e0f2fe";
-    ctx.beginPath();
-    ctx.arc(0,-5,6,0,Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle="#fb923c";
-    ctx.beginPath();
-    ctx.moveTo(-7,15);
-    ctx.lineTo(0,29+Math.random()*7);
-    ctx.lineTo(7,15);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function draw() {
-    ctx.clearRect(0,0,W,H);
-    const bg=ctx.createLinearGradient(0,0,0,H);
-    bg.addColorStop(0,"#030817");
-    bg.addColorStop(1,"#10254a");
-    ctx.fillStyle=bg;
-    ctx.fillRect(0,0,W,H);
-
-    stars.forEach(s=>{
-      ctx.fillStyle="#c4eaff";
-      ctx.globalAlpha=.45+Math.random()*.45;
-      ctx.beginPath();
-      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-      ctx.fill();
-    });
-    ctx.globalAlpha=1;
-
-    obstacles.forEach(o=>{
-      ctx.save();
-      ctx.translate(o.x,o.y);
-      ctx.rotate(o.spin);
-      ctx.fillStyle="#78869c";
-      ctx.strokeStyle="#cbd5e1";
-      ctx.lineWidth=2;
-      ctx.beginPath();
-      for(let i=0;i<9;i++){
-        const a=i*Math.PI*2/9;
-        const r=o.r*(.78+Math.sin(i*4)*.12);
-        if(i===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
-        else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
-      }
-      ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.restore();
-    });
-
-    crystals.forEach(c=>{
-      ctx.save();
-      ctx.translate(c.x,c.y);
-      ctx.rotate(Math.PI/4);
-      ctx.shadowBlur=17;ctx.shadowColor="#22d3ee";
-      ctx.fillStyle="#67e8f9";
-      ctx.fillRect(-7,-7,14,14);
-      ctx.restore();
-    });
-
-    if (player) drawShip();
-
-    if (!running) {
-      ctx.fillStyle="#ffffff";
-      ctx.textAlign="center";
-      ctx.font="bold 25px Arial";
-      ctx.fillText(gameOver?"MISSION COMPLETE":"COSMIC RUNNER",W/2,H/2-5);
-      ctx.font="15px Arial";
-      ctx.fillStyle="#a5f3fc";
-      ctx.fillText(gameOver?"Try again and beat your score!":"Collect energy. Avoid asteroids.",W/2,H/2+25);
-    }
-  }
-
-  function loop(now) {
-    if (!running || paused) return;
-    const dt = Math.min((now-lastTime)/1000,.04);
-    lastTime = now;
-    update(dt);
-    draw();
-    if (running) animation=requestAnimationFrame(loop);
-  }
-
-  function openGame() {
-    overlay.classList.add("open");
-    overlay.setAttribute("aria-hidden","false");
-    reset();
-  }
-
-  function closeGame() {
-    overlay.classList.remove("open");
-    overlay.setAttribute("aria-hidden","true");
-    running=false;
-    cancelAnimationFrame(animation);
-    keys.left=false;keys.right=false;
-  }
-
-  $("cosmic-game-launch").addEventListener("click",openGame);
-  $("cosmic-game-close").addEventListener("click",closeGame);
-  $("cg-start").addEventListener("click",start);
-  $("cg-pause").addEventListener("click",pause);
-  $("cg-restart").addEventListener("click",()=>{reset();start();});
-
-  window.addEventListener("keydown",e=>{
-    if (!overlay.classList.contains("open")) return;
-    if (["ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
-    if (e.key==="ArrowLeft"||e.key.toLowerCase()==="a") keys.left=true;
-    if (e.key==="ArrowRight"||e.key.toLowerCase()==="d") keys.right=true;
-    if (e.key==="Escape") closeGame();
-  });
-
-  window.addEventListener("keyup",e=>{
-    if (e.key==="ArrowLeft"||e.key.toLowerCase()==="a") keys.left=false;
-    if (e.key==="ArrowRight"||e.key.toLowerCase()==="d") keys.right=false;
-  });
-
-  function hold(id,direction) {
-    const button=$(id);
-    button.addEventListener("pointerdown",e=>{
-      e.preventDefault();keys[direction]=true;
-    });
-    ["pointerup","pointerleave","pointercancel"].forEach(event=>{
-      button.addEventListener(event,()=>keys[direction]=false);
-    });
-  }
-  hold("cg-left","left");
-  hold("cg-right","right");
-
-  let dragging=false;
-  canvas.addEventListener("pointerdown",e=>{dragging=true;move(e);});
-  canvas.addEventListener("pointermove",e=>{if(dragging)move(e);});
-  window.addEventListener("pointerup",()=>dragging=false);
-
-  function move(e) {
-    const rect=canvas.getBoundingClientRect();
-    player.x=Math.max(22,Math.min(W-22,
-      (e.clientX-rect.left)/rect.width*W));
-  }
-
-  overlay.addEventListener("click",e=>{
-    if(e.target===overlay) closeGame();
-  });
-
-  reset();
-})();
-</script>
-<!-- END COSMOS COSMIC RUNNER -->
-
-
-<!-- COSMOS ADVANCED SPACE ASSISTANT -->
-<style>
-#cosmos-ai-open {
- position:fixed;top:70px;right:15px;z-index:99980;
- background:linear-gradient(135deg,#5425a8,#087eae);
- color:white;border:1px solid #8be9ff;border-radius:25px;
- padding:12px 17px;font-weight:bold;cursor:pointer;
- box-shadow:0 0 18px #38bdf855;
-}
-#cosmos-ai {
- display:none;position:fixed;inset:0;z-index:999999;
- background:#030817;color:white;padding:12px;
- box-sizing:border-box;font-family:Arial,sans-serif;
-}
-#cosmos-ai.open {display:block}
-#cosmos-ai-window {
- max-width:850px;height:94%;margin:auto;
- display:flex;flex-direction:column;
- background:linear-gradient(145deg,#102448,#050d20);
- border:1px solid #38628d;border-radius:18px;overflow:hidden;
-}
-#cosmos-ai-header {
- padding:15px;background:#102d50;
- border-bottom:1px solid #315b91;
- display:flex;justify-content:space-between;align-items:center;
-}
-#cosmos-ai-header h2 {margin:0;color:#67e8f9;font-size:20px}
-#cosmos-ai-close {
- background:#7f1d1d;color:white;border:0;
- border-radius:8px;padding:9px 13px;cursor:pointer;
-}
-#cosmos-ai-topics {
- display:flex;gap:7px;overflow-x:auto;padding:12px;
- background:#08162c;
-}
-#cosmos-ai button {cursor:pointer}
-#cosmos-ai-topics button,.cosmos-ai-action {
- flex-shrink:0;background:#173b63;color:white;
- border:1px solid #38bdf8;border-radius:18px;
- padding:9px 13px;
-}
-#cosmos-ai-chat {
- flex:1;overflow-y:auto;padding:15px;
- display:flex;flex-direction:column;gap:12px;
-}
-.cosmos-ai-msg {
- max-width:88%;padding:12px 14px;border-radius:13px;
- line-height:1.55;white-space:pre-wrap;
- overflow-wrap:anywhere;
-}
-.cosmos-ai-bot {background:#142f50;align-self:flex-start}
-.cosmos-ai-user {background:#075985;align-self:flex-end}
-#cosmos-ai-suggestions {
- display:flex;gap:7px;flex-wrap:wrap;padding:8px 12px;
-}
-#cosmos-ai-suggestions button {
- background:#152c48;color:#bae6fd;
- border:1px solid #315b91;border-radius:12px;padding:8px;
-}
-#cosmos-ai-form {
- display:flex;gap:8px;padding:12px;
- background:#08162c;border-top:1px solid #315b91;
-}
-#cosmos-ai-input {
- min-width:0;flex:1;background:#172c49;color:white;
- border:1px solid #5283b5;border-radius:12px;
- padding:13px;font-size:15px;
-}
-#cosmos-ai-send {
- background:#087eae;color:white;border:0;
- border-radius:12px;padding:12px 18px;font-weight:bold;
-}
-#cosmos-ai-mode {
- margin:0 12px 10px;padding:9px;
- border-radius:9px;background:#142f50;color:white;
- border:1px solid #315b91;
-}
-</style>
-
-<button id="cosmos-ai-open" type="button">🤖 COSMOS AI</button>
-
-<div id="cosmos-ai" aria-hidden="true">
- <div id="cosmos-ai-window">
-  <div id="cosmos-ai-header">
-   <div>
-    <h2>🌌 COSMOS AI</h2>
-    <small>Your Space Learning Assistant</small>
-   </div>
-   <button id="cosmos-ai-close">✕ Close</button>
-  </div>
-
-  <div id="cosmos-ai-topics">
-   <button data-topic="solar system">🪐 Planets</button>
-   <button data-topic="black hole">🕳 Black holes</button>
-   <button data-topic="galaxy">🌌 Galaxies</button>
-   <button data-topic="stars">⭐ Stars</button>
-   <button data-topic="rockets">🚀 Rockets</button>
-   <button data-topic="missions">🛰 Missions</button>
-   <button data-topic="moon">🌙 Moon</button>
-   <button data-topic="universe">✨ Universe</button>
-  </div>
-
-  <select id="cosmos-ai-mode">
-   <option value="simple">Simple explanation</option>
-   <option value="normal" selected>Detailed explanation</option>
-   <option value="advanced">Advanced explanation</option>
-   <option value="quiz">Quiz mode</option>
-  </select>
-
-  <div id="cosmos-ai-chat" aria-live="polite">
-   <div class="cosmos-ai-msg cosmos-ai-bot">
-    Welcome to COSMOS AI! 🌌
-
-    Ask me about space, planets, galaxies, stars, rockets and more.
-
-    Choose a topic above or type your question below.
-   </div>
-  </div>
-
-  <div id="cosmos-ai-suggestions">
-   <button data-question="How does a black hole work?">How do black holes work?</button>
-   <button data-question="Tell me about Saturn">Tell me about Saturn</button>
-   <button data-question="How do rockets work?">How do rockets work?</button>
-   <button data-question="How big is the universe?">How big is the universe?</button>
-  </div>
-
-  <form id="cosmos-ai-form">
-   <input id="cosmos-ai-input" placeholder="Ask anything about space..." autocomplete="off" required>
-   <button id="cosmos-ai-send" type="submit">Send ➤</button>
-  </form>
+ </section>
+ <div class="stats">
+  <div class="stat"><strong>8</strong><span>PLANETS IN OUR SOLAR SYSTEM</span></div>
+  <div class="stat"><strong>1</strong><span>HOME PLANET — EARTH</span></div>
+  <div class="stat"><strong>∞</strong><span>WONDERS TO EXPLORE</span></div>
  </div>
-</div>
+ <div class="section-head"><div><h2>Explore COSMOS</h2><p>Choose a universe to begin your journey.</p></div></div>
+ <div class="cards">
+ ${["solar","universe","missions","learn","tools","games","gallery"].map(k=>`
+ <article class="card"><div class="card-icon">${({solar:"🪐",universe:"🌌",missions:"🚀",learn:"📚",tools:"🔬",games:"🎮",gallery:"📸"})[k]}</div>
+ <h3>${groups[k][0]}</h3><p>${groups[k][1]}</p><button class="open-link" onclick="show('${k}')">Open section →</button></article>`).join("")}
+ </div>`;
+}
+function show(key){
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===key));
+ document.getElementById("sidebar").classList.remove("open");
+ const names={home:"Home",solar:"Solar System",universe:"Universe",missions:"Missions",learn:"Knowledge Hub",tools:"Space Tools",games:"Games & Challenges",quiz:"Quiz Zone",gallery:"Gallery",assistant:"COSMOS AI",about:"About COSMOS"};
+ document.getElementById("crumb").textContent=names[key]||"Explore";
+ let html="";
+ if(key==="home") html=home();
+ else if(groups[key]) html=`<div class="section-head"><div><div class="eyebrow">COSMOS EXPLORER</div><h2>${groups[key][0]}</h2><p>${groups[key][1]}</p></div></div><div class="cards">${groupCards(key)}</div>`;
+ else if(key==="quiz") html=quizView();
+ else if(key==="assistant") html=assistantView();
+ else if(key==="games") html=`<div class="section-head"><div><div class="eyebrow">HAVE FUN & LEARN</div><h2>Games & Challenges</h2><p>Play, practise and explore space science.</p></div></div><div class="cards">${card(pages.find(p=>p[0]==="space-challenges.html"))}${card(pages.find(p=>p[0]==="quiz.html"))}<article class="card"><div class="card-icon">⭐</div><h3>Cosmic Star Collector</h3><p>Collect stars and build your score.</p><button class="open-link" onclick="openGame()">Play game →</button></article></div>`;
+ else if(key==="about") html=`<div class="hero"><div class="eyebrow">ABOUT THIS PROJECT</div><h1>Stay Curious.</h1><p>COSMOS is an educational project designed to make the wonders of astronomy easier and more enjoyable to explore.</p><h3>Built by Ansh Kumar</h3><p>Explore. Learn. Discover.</p></div>`;
+ document.getElementById("content").innerHTML=html;
+ document.getElementById("search").value="";
+ window.scrollTo(0,0);
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+document.getElementById("menuToggle").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
 
-<script>
-(() => {
- const root=document.getElementById("cosmos-ai");
- const chat=document.getElementById("cosmos-ai-chat");
- const input=document.getElementById("cosmos-ai-input");
- const mode=document.getElementById("cosmos-ai-mode");
-
- const knowledge = [
-  {
-   keys:["sun","solar system","planets","mercury","venus","earth","mars","jupiter","saturn","uranus","neptune"],
-   title:"The Solar System",
-   simple:"Our solar system contains the Sun, eight planets, their moons, dwarf planets, asteroids and comets. The Sun is its central star.",
-   normal:"The solar system formed about 4.6 billion years ago from a cloud of gas and dust. The four inner planets are rocky. Jupiter and Saturn are gas giants, while Uranus and Neptune are ice giants. Gravity keeps planets in orbit around the Sun.",
-   advanced:"Planetary motion is governed primarily by gravitational interactions. The approximate orbital motion of a planet follows Kepler's laws, while more precise models account for perturbations from other bodies, orbital eccentricity and relativistic effects."
-  },
-  {
-   keys:["black hole","event horizon","singularity"],
-   title:"Black Holes",
-   simple:"A black hole is a region of space where gravity is so strong that nothing, not even light, can escape from inside its event horizon.",
-   normal:"Black holes can form when massive stars collapse. Their event horizon marks the boundary beyond which escape is impossible. Some black holes are millions or billions of times more massive than the Sun and lie at the centers of galaxies.",
-   advanced:"Black holes are described in general relativity by solutions to Einstein's field equations. Their observable properties include mass, angular momentum and electric charge. Accretion disks and jets can produce powerful emissions outside the event horizon."
-  },
-  {
-   keys:["galaxy","milky way","andromeda"],
-   title:"Galaxies",
-   simple:"A galaxy is a huge collection of stars, gas, dust and dark matter held together by gravity.",
-   normal:"Our home galaxy is the Milky Way, a barred spiral galaxy containing hundreds of billions of stars. Galaxies can be spiral, elliptical or irregular. They interact and sometimes merge over cosmic timescales.",
-   advanced:"Galactic structure is shaped by gravitational dynamics, star formation, gas accretion and dark matter halos. Rotation curves provide important evidence for matter beyond what is directly visible."
-  },
-  {
-   keys:["star","stars","supernova","neutron star"],
-   title:"Stars",
-   simple:"Stars are enormous spheres of hot plasma. They produce energy through nuclear fusion in their cores.",
-   normal:"Stars form inside clouds of gas and dust. During most of their lives, hydrogen nuclei fuse into helium. Their later evolution depends largely on their initial mass. Some end as white dwarfs, neutron stars or black holes.",
-   advanced:"Main-sequence stars are supported by hydrostatic equilibrium between gravitational pressure and internal pressure. Their luminosity, temperature and spectral properties depend on mass, composition and evolutionary stage."
-  },
-  {
-   keys:["moon","lunar","eclipse","tides"],
-   title:"The Moon",
-   simple:"The Moon is Earth's natural satellite. It shines because it reflects sunlight.",
-   normal:"The Moon has a rocky surface covered with craters, mountains and ancient lava plains. Its gravity contributes to Earth's ocean tides. Its phases occur because we see changing portions of its sunlit half.",
-   advanced:"The Moon's orbital evolution is influenced by tidal interactions with Earth. Lunar geology records ancient impact events and volcanic activity, providing evidence about the early history of the Earth-Moon system."
-  },
-  {
-   keys:["rocket","rockets","spacecraft","orbit","launch"],
-   title:"Rockets and Spaceflight",
-   simple:"Rockets move by expelling gas in one direction, pushing themselves in the opposite direction.",
-   normal:"Rockets use Newton's third law of motion. They carry fuel and oxidizer, allowing them to operate even in space. Multistage rockets discard empty sections to reduce mass during flight.",
-   advanced:"Rocket performance depends on thrust, specific impulse, propellant mass fraction and gravity losses. Orbital insertion requires achieving sufficient horizontal velocity, not simply traveling upward."
-  },
-  {
-   keys:["mission","nasa","isro","esa","apollo","voyager","chandrayaan","perseverance","jwst"],
-   title:"Space Missions",
-   simple:"Space missions use spacecraft, landers, rovers and telescopes to explore the universe.",
-   normal:"Major missions have studied the Moon, Mars, planets and distant galaxies. Examples include Apollo, Voyager, Chandrayaan, Perseverance and the James Webb Space Telescope.",
-   advanced:"Mission design involves trajectory optimization, navigation, thermal management, communication links, scientific instrumentation and constraints on spacecraft mass and power."
-  },
-  {
-   keys:["universe","big bang","cosmology","expansion"],
-   title:"The Universe",
-   simple:"The universe includes all space, time, matter and energy that we can study.",
-   normal:"The leading scientific model says the universe began expanding from a very hot, dense early state about 13.8 billion years ago. It continues to expand today. Scientists study its evolution using galaxies, cosmic background radiation and other observations.",
-   advanced:"Modern cosmology uses the Lambda-CDM model, which describes cosmic expansion using general relativity, ordinary matter, dark matter and dark energy. Observations of the cosmic microwave background strongly constrain cosmological parameters."
-  },
-  {
-   keys:["comet","asteroid","meteor","meteoroid"],
-   title:"Small Solar System Objects",
-   simple:"Asteroids are rocky objects, comets contain ice and dust, and meteors are the streaks of light caused by particles entering an atmosphere.",
-   normal:"Asteroids are common in the asteroid belt between Mars and Jupiter. Comets can develop glowing comas and tails when they approach the Sun. Meteoroids become meteors when they enter Earth's atmosphere.",
-   advanced:"The orbital distributions of small bodies preserve clues about planetary formation and gravitational migration. Their compositions are studied through telescopic spectroscopy and spacecraft observations."
-  },
-  {
-   keys:["aurora","solar flare","solar wind","space weather"],
-   title:"Space Weather",
-   simple:"Space weather is the changing condition of the space environment, especially due to activity from the Sun.",
-   normal:"Solar flares and coronal mass ejections can disturb Earth's magnetic environment. These events can create auroras and sometimes affect satellites, radio communications and electrical systems.",
-   advanced:"Space weather forecasting combines solar observations, magnetohydrodynamic models and measurements of the solar wind and Earth's magnetosphere."
-  },
-  {
-   keys:["telescope","hubble","webb","jwst"],
-   title:"Space Telescopes",
-   simple:"Telescopes collect light so scientists can study distant objects in space.",
-   normal:"Hubble observes in ultraviolet, visible and near-infrared wavelengths. The James Webb Space Telescope specializes in infrared observations, helping scientists study early galaxies, star formation and exoplanet atmospheres.",
-   advanced:"Astronomical instruments use detectors, spectroscopy, photometry and interferometric methods to extract information about the physical properties and evolution of celestial objects."
-  },
-  {
-   keys:["exoplanet","alien","extraterrestrial","life in space"],
-   title:"Exoplanets and Life",
-   simple:"An exoplanet is a planet orbiting a star outside our solar system. Scientists are searching for environments that might support life.",
-   normal:"Thousands of exoplanets have been confirmed. Scientists study their size, orbit, temperature and atmospheres. No life beyond Earth has been confirmed.",
-   advanced:"Exoplanet detection methods include transits, radial velocity, microlensing and direct imaging. Atmospheric characterization can identify molecules, but detecting a molecule alone does not prove biological activity."
-  }
- ];
-
- const quiz = [
-  ["Which planet is called the Red Planet?","Mars",["Venus","Mars","Jupiter","Neptune"]],
-  ["What is the Sun?","A star",["A planet","A galaxy","A star","A comet"]],
-  ["Which planet has prominent rings?","Saturn",["Earth","Mercury","Saturn","Mars"]],
-  ["What galaxy contains our solar system?","Milky Way",["Andromeda","Milky Way","Whirlpool","Sombrero"]],
-  ["What force keeps planets in orbit?","Gravity",["Friction","Magnetism","Gravity","Sound"]]
- ];
- let quizIndex=0,quizScore=0,waiting=false;
-
- function addMessage(text,type="bot") {
-  const el=document.createElement("div");
-  el.className="cosmos-ai-msg cosmos-ai-"+type;
-  el.textContent=text;
-  chat.appendChild(el);
-  chat.scrollTop=chat.scrollHeight;
- }
- function clean(s){return s.toLowerCase().replace(/[^\w\s]/g," ");}
- function answer(q) {
-  const text=clean(q);
-  const words=text.split(/\s+/).filter(w=>w.length>2);
-  let best=null,bestScore=0;
-  knowledge.forEach(item=>{
-   let score=0;
-   item.keys.forEach(key=>{
-    const k=clean(key);
-    if(text.includes(k)) score+=k.includes(" ")?5:3;
-    else if(words.includes(k)) score+=2;
-   });
-   if(score>bestScore){bestScore=score;best=item;}
-  });
-  if(!best) {
-   return "I couldn't find a strong match in my built-in astronomy library for that question.\n\nTry asking about planets, black holes, galaxies, stars, the Moon, rockets, missions, the universe, comets, space weather or telescopes.";
-  }
-  const level=mode.value;
-  if(level==="simple")return best.title+"\n\n"+best.simple;
-  if(level==="advanced")return best.title+"\n\n"+best.advanced;
-  return best.title+"\n\n"+best.normal;
- }
-
- function showQuiz() {
-  if(quizIndex>=quiz.length) {
-   addMessage("Quiz complete! Your score: "+quizScore+"/"+quiz.length+". Select Quiz mode and send another message to restart.","bot");
-   quizIndex=0;quizScore=0;waiting=false;return;
-  }
-  const q=quiz[quizIndex];
-  addMessage("Question "+(quizIndex+1)+": "+q[0]+"\n\n"+q[2].map((a,i)=>(i+1)+". "+a).join("\n")+"\n\nType the number of your answer.","bot");
-  waiting=true;
- }
-
- function send(q) {
-  if(!q.trim())return;
-  addMessage(q,"user");
-  if(mode.value==="quiz") {
-   if(!waiting) {showQuiz();return;}
-   const current=quiz[quizIndex];
-   const n=Number(q.trim());
-   if(n>=1&&n<=4) {
-    if(current[2][n-1]===current[1]) {
-     quizScore++;addMessage("Correct! ⭐","bot");
-    } else addMessage("Not quite. The correct answer is "+current[1]+".","bot");
-    quizIndex++;waiting=false;showQuiz();
-   } else addMessage("Please type a number from 1 to 4.","bot");
-   return;
-  }
-  addMessage(answer(q));
- }
-
- $("cosmos-ai-open").addEventListener("click",()=>{
-  root.classList.add("open");root.setAttribute("aria-hidden","false");input.focus();
- });
- $("cosmos-ai-close").addEventListener("click",()=>{
-  root.classList.remove("open");root.setAttribute("aria-hidden","true");
- });
- $("cosmos-ai-form").addEventListener("submit",e=>{
-  e.preventDefault();send(input.value);input.value="";input.focus();
- });
- document.querySelectorAll("#cosmos-ai-topics button").forEach(b=>{
-  b.addEventListener("click",()=>send("Tell me about "+b.dataset.topic));
- });
- document.querySelectorAll("#cosmos-ai-suggestions button").forEach(b=>{
-  b.addEventListener("click",()=>send(b.dataset.question));
- });
- document.addEventListener("keydown",e=>{
-  if(e.key==="Escape") {
-   root.classList.remove("open");root.setAttribute("aria-hidden","true");
-  }
- });
-})();
-</script>
-<!-- END COSMOS AI -->
-  
-
-<!-- COSMOS LANDSCAPE EXPLORER -->
-<style>
-#cosmosHubButton {
-  position:fixed; right:18px; bottom:20px; z-index:9998;
-  border:0; border-radius:30px; padding:14px 20px;
-  color:white; background:linear-gradient(120deg,#5535d5,#087edb);
-  font-weight:bold; font-size:15px; cursor:pointer;
-  box-shadow:0 5px 25px #0008;
-}
-#cosmosHub {
-  display:none; position:fixed; inset:0; z-index:9999;
-  background:#070b1c; color:#eef2ff;
-  font-family:Arial,sans-serif;
-}
-#cosmosHub.open {display:flex; flex-direction:column;}
-#cosmosHub * {box-sizing:border-box;}
-.cosmos-top {
-  height:65px; flex-shrink:0; display:flex; align-items:center;
-  justify-content:space-between; padding:0 22px;
-  background:#101832; border-bottom:1px solid #28365e;
-}
-.cosmos-top h2 {margin:0;font-size:20px;}
-.cosmos-close {
-  border:0; background:#29375b; color:white; border-radius:10px;
-  padding:10px 15px; cursor:pointer; font-size:17px;
-}
-.cosmos-layout {
-  display:grid; grid-template-columns:280px 1fr;
-  min-height:0; flex:1;
-}
-.cosmos-sidebar {
-  overflow-y:auto; padding:18px;
-  background:#0d142a; border-right:1px solid #28365e;
-}
-.cosmos-search {
-  width:100%; padding:12px; border-radius:10px;
-  border:1px solid #35466e; background:#172342;
-  color:white; outline:none; margin-bottom:15px;
-}
-.cosmos-category {
-  width:100%; display:flex; justify-content:space-between;
-  text-align:left; padding:13px; margin:5px 0;
-  border:1px solid #26365c; border-radius:10px;
-  background:#131f3c; color:#e9edff; cursor:pointer;
-  font-size:14px;
-}
-.cosmos-category.active {
-  background:#293c75; border-color:#718eff;
-}
-.cosmos-main {overflow-y:auto; padding:28px;}
-.cosmos-welcome {
-  padding:24px; border-radius:17px;
-  background:linear-gradient(120deg,#172b59,#29205c);
-  margin-bottom:22px;
-}
-.cosmos-welcome h1 {margin:0 0 8px;font-size:27px;}
-.cosmos-welcome p {margin:0;color:#c6d3ff;line-height:1.6;}
-.cosmos-topic-title {font-size:23px;margin:20px 0 8px;}
-.cosmos-topic-description {color:#b8c5e8;line-height:1.6;}
-.cosmos-subtopics {
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:13px; margin-top:20px;
-}
-.cosmos-subtopic {
-  display:block; text-decoration:none; color:white;
-  background:#121e3b; border:1px solid #2b3d68;
-  border-radius:13px; padding:17px;
-  transition:.2s;
-}
-.cosmos-subtopic:hover {
-  transform:translateY(-3px); background:#203363;
-  border-color:#8198ff;
-}
-.cosmos-subtopic strong {display:block;margin-bottom:7px;}
-.cosmos-subtopic small {color:#b8c5e8;line-height:1.4;}
-.cosmos-home-link {color:#a9c5ff;text-decoration:none;}
-.cosmos-empty {color:#bac7e8;padding:20px;}
-@media(max-width:650px) {
-  .cosmos-layout {grid-template-columns:115px 1fr;}
-  .cosmos-sidebar {padding:8px;}
-  .cosmos-category {font-size:11px;padding:10px 7px;}
-  .cosmos-main {padding:13px;}
-  .cosmos-welcome {padding:15px;}
-  .cosmos-welcome h1 {font-size:20px;}
-  .cosmos-subtopics {grid-template-columns:1fr;}
-  .cosmos-top {padding:0 12px;}
-}
-</style>
-
-<button id="cosmosHubButton" onclick="cosmosOpenHub()">
-  🌌 COSMOS Explorer
-</button>
-
-<div id="cosmosHub">
-  <header class="cosmos-top">
-    <h2>🌌 COSMOS SPACE HUB</h2>
-    <button class="cosmos-close" onclick="cosmosCloseHub()">✕ Close</button>
-  </header>
-
-  <div class="cosmos-layout">
-    <aside class="cosmos-sidebar">
-      <input class="cosmos-search" id="cosmosSearch"
-        placeholder="🔍 Search topics..." oninput="cosmosSearchTopics()">
-      <div id="cosmosCategoryList"></div>
-      <p><a class="cosmos-home-link" href="../index.html">⌂ Home</a></p>
-    </aside>
-
-    <main class="cosmos-main" id="cosmosMain">
-      <div class="cosmos-welcome">
-        <h1>Explore the Universe 🚀</h1>
-        <p>Choose a category from the left. Its topics and subtopics will appear here. Select any topic to open its page.</p>
-      </div>
-      <p class="cosmos-topic-description">
-        Welcome to your interactive COSMOS learning centre.
-      </p>
-    </main>
-  </div>
-</div>
-
-<script>
-const cosmosTopics = [
-{
- name:"🌍 Solar System",
- description:"Explore our Sun, planets and other objects in our solar neighbourhood.",
- items:[
-  ["3D Solar System","Explore the Sun and eight planets in 3D.","solar-system.html"],
-  ["Planet Explorer","Discover facts about all eight planets.","planet-explorer.html"],
-  ["Moon Explorer","Learn about Earth's Moon and lunar exploration.","moon-explorer.html"],
-  ["Mars Explorer","Explore the Red Planet.","mars-explorer.html"],
-  ["Comets and Meteors","Learn about small objects in space.","meteor-explorer.html"],
-  ["Eclipses","Discover solar and lunar eclipses.","eclipse-explorer.html"]
- ]
-},
-{
- name:"🌌 Galaxies & Universe",
- description:"Discover the enormous structures and mysteries of the universe.",
- items:[
-  ["Galaxy Explorer","Explore different types of galaxies.","galaxy-explorer.html"],
-  ["Black Hole Explorer","Learn about black holes.","black-hole-explorer.html"],
-  ["Nebula Explorer","Discover clouds of gas and dust.","nebula-explorer.html"],
-  ["Exoplanet Explorer","Discover planets beyond our solar system.","exoplanet-explorer.html"],
-  ["Space Facts","Explore interesting astronomy facts.","space-facts.html"]
- ]
-},
-{
- name:"⭐ Stars & Sky",
- description:"Learn about stars, constellations and observing the night sky.",
- items:[
-  ["Constellation Explorer","Discover patterns in the night sky.","constellation-explorer.html"],
-  ["Telescope Explorer","Learn about space telescopes.","telescope-explorer.html"],
-  ["Space Gallery","Explore astronomy images.","space-gallery.html"],
-  ["Astronomy Events","Find information about observing events.","space-guide.html"]
- ]
-},
-{
- name:"🚀 Missions & Spacecraft",
- description:"Follow humanity's journey into space.",
- items:[
-  ["NASA Explorer","Explore NASA's astronomy picture collection.","nasa-explorer.html"],
-  ["Space Missions","Discover famous space missions.","missions.html"],
-  ["Mission Tracker","Explore mission information.","mission-tracker.html"],
-  ["Rocket Explorer","Learn about rockets and launch vehicles.","rocket-explorer.html"],
-  ["Space Station","Discover space stations and life in orbit.","space-station.html"],
-  ["Space Timeline","Explore important space milestones.","space-timeline.html"]
- ]
-},
-{
- name:"🧑‍🚀 Learning & Training",
- description:"Build your astronomy knowledge step by step.",
- items:[
-  ["Space Guide","Find answers to space questions.","space-guide.html"],
-  ["Learning Centre","Explore educational topics.","learning-center.html"],
-  ["Astronaut Academy","Learn about astronaut training.","astronaut-academy.html"],
-  ["Space Museum","Explore a digital space museum.","space-museum.html"],
-  ["Space Challenges","Test your space knowledge.","space-challenges.html"],
-  ["Space Quiz","Take an astronomy quiz.","quiz.html"]
- ]
-},
-{
- name:"🔬 Science & Experiments",
- description:"Explore scientific ideas and space phenomena.",
- items:[
-  ["Space Science Lab","Explore space science topics.","space-science-lab.html"],
-  ["Space Weather","Learn about solar activity and auroras.","space-weather.html"],
-  ["Astronomy News","Explore space news and discoveries.","space-news.html"]
- ]
-},
-{
- name:"🛰️ COSMOS Tools",
- description:"Your collection of interactive COSMOS features.",
- items:[
-  ["COSMOS Dashboard","Open your feature dashboard.","cosmos-dashboard.html"],
-  ["Future Features","Explore the COSMOS roadmap.","cosmos-future-features.html"]
- ]
-}
-];
-
-let cosmosSelected = 0;
-
-function cosmosOpenHub() {
- document.getElementById("cosmosHub").classList.add("open");
- document.body.style.overflow="hidden";
- cosmosRenderCategories();
- cosmosSelectCategory(0);
-}
-function cosmosCloseHub() {
- document.getElementById("cosmosHub").classList.remove("open");
- document.body.style.overflow="";
-}
-function cosmosRenderCategories(filter="") {
- const list=document.getElementById("cosmosCategoryList");
- list.innerHTML="";
- cosmosTopics.forEach((topic,index)=>{
-  const matching=topic.items.filter(item=>
-   (topic.name+" "+item.join(" ")).toLowerCase().includes(filter.toLowerCase())
-  );
-  if(filter && matching.length===0) return;
-  const button=document.createElement("button");
-  button.className="cosmos-category"+(index===cosmosSelected?" active":"");
-  button.innerHTML="<span>"+topic.name+"</span><span>"+(index===cosmosSelected?"▾":"›")+"</span>";
-  button.onclick=()=>cosmosSelectCategory(index);
-  list.appendChild(button);
- });
-}
-function cosmosSelectCategory(index) {
- cosmosSelected=index;
- cosmosRenderCategories(document.getElementById("cosmosSearch").value);
- const topic=cosmosTopics[index];
- const main=document.getElementById("cosmosMain");
- main.innerHTML="";
- const heading=document.createElement("div");
- heading.className="cosmos-welcome";
- heading.innerHTML="<h1>"+topic.name+"</h1><p>"+topic.description+"</p>";
- main.appendChild(heading);
-
- const title=document.createElement("h2");
- title.className="cosmos-topic-title";
- title.textContent="Explore subtopics";
- main.appendChild(title);
-
- const grid=document.createElement("div");
- grid.className="cosmos-subtopics";
- topic.items.forEach(item=>{
-  const link=document.createElement("a");
-  link.className="cosmos-subtopic";
-  link.href=item[2];
-  link.innerHTML="<strong>"+item[0]+" →</strong><small>"+item[1]+"</small>";
-  grid.appendChild(link);
- });
- main.appendChild(grid);
- main.scrollTop=0;
-}
-function cosmosSearchTopics() {
- const value=document.getElementById("cosmosSearch").value.trim().toLowerCase();
- if(!value) {
-  cosmosRenderCategories();
-  cosmosSelectCategory(cosmosSelected);
-  return;
- }
- cosmosRenderCategories(value);
- const main=document.getElementById("cosmosMain");
- main.innerHTML="";
- const heading=document.createElement("div");
- heading.className="cosmos-welcome";
- heading.innerHTML="<h1>🔍 Search Results</h1><p>Matching COSMOS topics</p>";
- main.appendChild(heading);
- const grid=document.createElement("div");
- grid.className="cosmos-subtopics";
- cosmosTopics.forEach(topic=>{
-  topic.items.forEach(item=>{
-   if((topic.name+" "+item.join(" ")).toLowerCase().includes(value)) {
-    const link=document.createElement("a");
-    link.className="cosmos-subtopic";
-    link.href=item[2];
-    link.innerHTML="<strong>"+item[0]+" →</strong><small>"+topic.name+"<br>"+item[1]+"</small>";
-    grid.appendChild(link);
-   }
-  });
- });
- if(!grid.children.length) {
-  const empty=document.createElement("p");
-  empty.className="cosmos-empty";
-  empty.textContent="No matching topics found. Try another search.";
-  main.appendChild(empty);
- }
- main.appendChild(grid);
-}
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape") cosmosCloseHub();
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase().trim();
+ if(!q){show("home");return}
+ document.getElementById("crumb").textContent="Search";
+ const found=pages.filter(p=>(p[2]+" "+p[3]).toLowerCase().includes(q));
+ document.getElementById("content").innerHTML=`<div class="section-head"><div><h2>Search results</h2><p>${found.length} matching topics</p></div></div><div class="cards">${found.length?found.map(card).join(""):"<p class='welcome'>No topics found. Try another search.</p>"}</div>`;
 });
+
+function openModal(title,body){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalBody").innerHTML=body;
+ document.getElementById("modal").classList.add("show");
+}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+const questions=[
+ ["Which planet is known as the Red Planet?",["Venus","Mars","Jupiter"],1],
+ ["Which star is closest to Earth?",["The Sun","Sirius","Polaris"],0],
+ ["What galaxy contains our solar system?",["Andromeda","Milky Way","Whirlpool"],1],
+ ["Which planet has famous rings?",["Mercury","Saturn","Mars"],1],
+ ["What do we call a rocky object that reaches Earth's surface from space?",["Meteorite","Comet","Nebula"],0]
+];
+let qi=0,score=0;
+function quizView(){
+ return `<div class="section-head"><div><div class="eyebrow">ASTRONOMY CHALLENGE</div><h2>Mission: Space Quiz</h2><p>Answer five questions and see your score.</p></div></div><div class="card" style="max-width:650px"><h3 id="question">Ready for launch?</h3><div id="options"></div><p id="quizResult" class="welcome">Your score will appear here.</p><button class="primary" onclick="startQuiz()">Start quiz / Restart</button></div>`;
+}
+function startQuiz(){qi=0;score=0;askQuestion()}
+function askQuestion(){
+ const q=questions[qi];if(!q){document.getElementById("question").textContent="Mission complete!";document.getElementById("options").innerHTML="";document.getElementById("quizResult").textContent=`Your score: ${score} / ${questions.length}`;return}
+ document.getElementById("question").textContent=`Question ${qi+1}: ${q[0]}`;
+ document.getElementById("quizResult").textContent=`Score: ${score}`;
+ document.getElementById("options").innerHTML=q[1].map((a,i)=>`<button class="quiz-option" onclick="answer(${i})">${a}</button>`).join("");
+}
+function answer(i){if(i===questions[qi][2])score++;qi++;askQuestion()}
+
+function assistantView(){
+ return `<div class="section-head"><div><div class="eyebrow">YOUR SPACE LEARNING GUIDE</div><h2>🤖 COSMOS AI</h2><p>A simple built-in astronomy guide. It uses prepared explanations, not a live AI service.</p></div></div>
+ <div class="card" style="max-width:700px"><h3>Ask a space question</h3><input id="ask" placeholder="Try: What is a black hole?" onkeydown="if(event.key==='Enter')askCosmos()"><button class="primary" style="margin-top:12px" onclick="askCosmos()">Ask COSMOS</button><div class="answer" id="reply">Hello explorer! Ask me about planets, stars, galaxies, the Moon, rockets or black holes.</div></div>`;
+}
+function askCosmos(){
+ const q=document.getElementById("ask").value.toLowerCase();let a="I can help with planets, stars, galaxies, black holes, rockets, the Moon and space missions. Try asking about one of those topics.";
+ if(q.includes("black hole"))a="A black hole is a region of space where gravity is so strong that nothing, not even light, can escape after crossing its event horizon.";
+ else if(q.includes("saturn")||q.includes("ring"))a="Saturn is a giant planet famous for its bright rings, which are made mostly of pieces of ice and rock.";
+ else if(q.includes("mars"))a="Mars is a rocky planet often called the Red Planet because iron minerals in its surface give it a reddish colour.";
+ else if(q.includes("sun")||q.includes("star"))a="The Sun is a star at the centre of our solar system. Its energy supports life on Earth and its gravity keeps planets in orbit.";
+ else if(q.includes("galaxy")||q.includes("universe"))a="A galaxy is a huge collection of stars, gas, dust and dark matter held together by gravity. Our solar system is in the Milky Way.";
+ else if(q.includes("moon"))a="The Moon is Earth's natural satellite. It takes about a month to orbit Earth and its gravity helps create ocean tides.";
+ else if(q.includes("rocket"))a="A rocket moves by expelling gas in one direction, producing thrust in the opposite direction. This is an example of Newton's third law.";
+ document.getElementById("reply").textContent=a;
+}
+function openGame(){
+ let n=0;
+ openModal("⭐ Cosmic Star Collector",`<p>Collect stars and see how high you can score!</p><div class="answer"><h2 id="starScore">Stars: 0</h2><button class="primary" id="collect">✨ Collect a star</button></div><p>Tap the button to collect a star. Try to beat your own score!</p>`);
+ document.getElementById("collect").onclick=()=>{n++;document.getElementById("starScore").textContent="Stars: "+n};
+}
+show("home");
 </script>
-<!-- END COSMOS LANDSCAPE EXPLORER -->
-
-
 </body>
 </html>
