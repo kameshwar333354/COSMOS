@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMOS | Space Timeline</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b19;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ text-align:center;padding:35px 15px;
+ background:linear-gradient(130deg,#142e55,#071020)
+}
+h1{color:#7bdcff}
+a{color:#8cddff}
+main{max-width:850px;margin:auto;padding:25px}
+.timeline{
+ border-left:3px solid #48c5f2;
+ margin:25px 0 25px 15px;padding-left:25px
+}
+.event{
+ background:#12213a;border:1px solid #345276;
+ border-radius:13px;padding:20px;
+ margin-bottom:22px;position:relative
+}
+.event:before{
+ content:"";position:absolute;
+ width:15px;height:15px;border-radius:50%;
+ background:#62d6ff;left:-34px;top:24px
+}
+.year{color:#72d8ff;font-size:22px;font-weight:bold}
+h2{margin:8px 0;color:#b9eaff}
+button{
+ padding:10px 15px;border:0;border-radius:8px;
+ background:#54c8f2;color:#061522;
+ font-weight:bold;cursor:pointer
+}
+.extra{display:none;line-height:1.6;color:#d1e1f2}
+footer{text-align:center;padding:25px;color:#9eb6ce}
+</style>
+</head>
+<body>
+<header>
+<h1>⏳ COSMOS SPACE TIMELINE</h1>
+<p>Explore important milestones in space exploration.</p>
+<a href="../index.html">← Back to Home</a>
+</header>
+
+<main>
+<h2>Journey Through Space History 🌌</h2>
+<div class="timeline" id="timeline"></div>
+</main>
+
+<footer>Built by Ansh Kumar | COSMOS 🌌</footer>
+
+<script>
+const events=[
+{
+year:"1957",
+title:"Sputnik 1",
+description:"The Soviet Union launched Sputnik 1, the first artificial satellite to orbit Earth.",
+extra:"Sputnik 1 began the Space Age and helped start the era of satellite exploration."
+},
+{
+year:"1961",
+title:"First Human in Space",
+description:"Yuri Gagarin became the first human to travel into space.",
+extra:"His flight aboard Vostok 1 was a major milestone in human spaceflight."
+},
+{
+year:"1969",
+title:"Apollo 11 Moon Landing",
+description:"NASA's Apollo 11 mission achieved the first human landing on the Moon.",
+extra:"Neil Armstrong and Buzz Aldrin walked on the lunar surface while Michael Collins remained in lunar orbit."
+},
+{
+year:"1977",
+title:"Voyager Missions",
+description:"NASA launched Voyager 1 and Voyager 2 to explore the outer Solar System.",
+extra:"The spacecraft sent back valuable information about distant planets and continue their journeys through space."
+},
+{
+year:"1990",
+title:"Hubble Space Telescope",
+description:"The Hubble Space Telescope was launched into Earth orbit.",
+extra:"Hubble has helped scientists study galaxies, stars, nebulae, and the expansion of the universe."
+},
+{
+year:"1998",
+title:"International Space Station",
+description:"The first module of the International Space Station was launched.",
+extra:"The ISS became an international research laboratory in low Earth orbit."
+},
+{
+year:"2013",
+title:"Mangalyaan",
+description:"India's Mars Orbiter Mission entered Mars orbit.",
+extra:"India became the first country to reach Mars orbit on its first attempt."
+},
+{
+year:"2021",
+title:"James Webb Space Telescope",
+description:"The James Webb Space Telescope launched to study the universe in infrared light.",
+extra:"Its observations help scientists investigate early galaxies, stars, and planetary systems."
+},
+{
+year:"2023",
+title:"Chandrayaan-3",
+description:"India's Chandrayaan-3 mission successfully landed near the Moon's south polar region.",
+extra:"The mission demonstrated India's lunar landing capabilities and carried out surface experiments."
+}
+];
+
+const timeline=document.getElementById("timeline");
+
+events.forEach((event,index)=>{
+ const card=document.createElement("article");
+ card.className="event";
+
+ const year=document.createElement("div");
+ year.className="year";
+ year.textContent=event.year;
+
+ const title=document.createElement("h2");
+ title.textContent=event.title;
+
+ const description=document.createElement("p");
+ description.textContent=event.description;
+
+ const extra=document.createElement("p");
+ extra.className="extra";
+ extra.textContent=event.extra;
+
+ const button=document.createElement("button");
+ button.textContent="Read more";
+
+ button.onclick=()=>{
+  const open=extra.style.display==="block";
+  extra.style.display=open?"none":"block";
+  button.textContent=open?"Read more":"Show less";
+ };
+
+ card.append(year,title,description,button,extra);
+ timeline.appendChild(card);
+});
+</script>
+</body>
+</html>
